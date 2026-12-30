@@ -1,0 +1,73 @@
+---
+import Base from '../../layouts/Base.astro';
+import Queque from '../../components/ArmadorQueque.astro';
+import Pizza from '../../components/ArmadorPizza.astro';
+import Plato from '../../components/ArmadorPlato.astro';
+import { rutas } from '../../negocios';
+export const getStaticPaths = rutas;
+const { n } = Astro.props;
+const a = n.armador;
+const Dibujo = { queque: Queque, pizza: Pizza, plato: Plato }[a.tipo];
+---
+<Base n={n} pagina="armar" desde="completa" title={a.nav} description={a.texto} breadcrumbs={[{ name: a.nav, href: '/armar/' }]}>
+  <section class="container-x pt-10">
+    <h1 class="display max-w-4xl text-4xl leading-none sm:text-7xl">{a.h1}</h1>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div class="lg:sticky lg:top-[calc(8rem+var(--barra))] lg:self-start">
+        <div class:list={['mx-auto overflow-hidden rounded-[40px] bg-yema', a.tipo !== 'queque' && 'p-6 sm:p-10 lg:max-w-[min(100%,calc(100svh-12rem-var(--barra)))]']}><Dibujo /></div>
+      </div>
+
+      <form id="armador" data-saludo={a.saludo} class="space-y-9">
+        {a.grupos.map((g) => (
+          <fieldset data-grupo={g.k} data-titulo={g.t}>
+            <legend class="display text-2xl">{g.t}</legend>
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              {g.o.map(([l, v], i) => (
+                <label class="cursor-pointer">
+                  <input type={g.varios ? 'checkbox' : 'radio'} name={g.k} value={l} data-v={v} class="peer sr-only" checked={(g.inicial ?? [0]).includes(i)} />
+                  <span class="flex items-center gap-2.5 rounded-full border border-nube bg-white px-5 py-3 font-medium transition peer-checked:border-cacao peer-checked:bg-cacao peer-checked:text-azucar peer-focus-visible:outline-2 peer-focus-visible:outline-fresa">{v.startsWith('#') && <span class="h-5 w-5 rounded-full border border-cacao/20" style={`background:${v}`}></span>}{l}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        {a.campo && <label class="block"><span class="display text-2xl">{a.campo.t}</span><input name="msg" maxlength="18" value={a.campo.valor} class="field mt-3" /><span class="mt-1 block text-sm text-malta">{a.campo.ayuda}</span></label>}
+        <label class="block"><span class="display text-2xl">Fecha</span><input name="date" type="date" class="field mt-3" /></label>
+        <div>
+          <button class="btn w-full bg-[#25D366] !py-4 text-base font-semibold text-[#06281a] hover:bg-yema">Enviar la idea por WhatsApp</button>
+          <p class="mt-3 text-sm text-malta">Opciones de ejemplo. {n.name} confirma qué puede hacer y el precio.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script>
+    import { waUrl } from '../../scripts/cart';
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('armador') as HTMLFormElement | null;
+      if (!form) return;
+      const svg = document.getElementById('dibujo')!;
+      const sel = (k: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name=${k}]:checked`)];
+      const v = (k: string) => sel(k)[0]?.dataset.v ?? '';
+      const txt = (k: string) => (form.elements.namedItem(k) as HTMLInputElement | null)?.value.trim() ?? '';
+      const resumen = () => [...form.querySelectorAll<HTMLElement>('[data-grupo]')].map((g) => `${g.dataset.titulo}: ${sel(g.dataset.grupo!).map((i) => i.value).join(', ') || 'nada'}`);
+      const draw = () => {
+        svg.querySelectorAll<SVGElement>('[data-fill]').forEach((e) => (e.style.fill = v(e.dataset.fill!)));
+        svg.querySelectorAll<SVGElement>('[data-ver]').forEach((e) => { const [k, x] = e.dataset.ver!.split(':'); e.classList.toggle('fuera', !sel(k).some((i) => i.dataset.v === x)); });
+        svg.querySelectorAll<SVGElement>('[data-escala]').forEach((e) => (e.style.transform = `scale(${v(e.dataset.escala!)})`));
+        const t = document.getElementById('flag-t');
+        if (t) {
+          t.textContent = txt('msg'); t.setAttribute('font-size', String(Math.min(30, 420 / Math.max(txt('msg').length, 1))));
+          document.getElementById('flag')!.style.display = txt('msg') ? '' : 'none';
+        }
+        svg.setAttribute('aria-label', `Vista previa. ${resumen().join('. ')}`);
+      };
+      form.addEventListener('input', draw);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = txt('date') ? new Intl.DateTimeFormat('es-CR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(txt('date') + 'T12:00:00')) : 'por definir';
+        window.open(waUrl([`Hola ${document.body.dataset.nombre}, ${form.dataset.saludo}`, '', ...resumen(), ...(txt('msg') ? [`Mensaje: "${txt('msg')}"`] : []), `Fecha: ${d}`, '', '¿Se puede y cuánto sale?'].join('\n')), '_blank', 'noopener');
+      });
+      draw();
+    });
+  </script>
+</Base>

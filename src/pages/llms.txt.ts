@@ -1,15 +1,12 @@
 import type { APIRoute } from 'astro';
+import { demos } from '../negocios';
 
 export const GET: APIRoute = ({ site }) => {
   const raiz = new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), site).href;
-  return new Response(`# Spongy (sitio de muestra)
+  return new Response(`# Foody (sitios de muestra)
 
-> Propuesta de menú en línea para Spongy: donas, berlinas y queques por encargo en Coopevigua 2, Guápiles, Limón, Costa Rica. Pedidos por WhatsApp al +506 8577-5234. Los productos, sabores, precios y fotos son de ejemplo.
+> Menús en línea de muestra para negocios de comida. Las marcas son ficticias y los productos, precios y fotos son de ejemplo.
 
-- [Menú](${raiz}menu/)
-- [Combos por temporada](${raiz}temporadas/)
-- [Queque a tu gusto](${raiz}queques/)
-- [Cómo encargar](${raiz}como-encargar/)
-- [Contacto](${raiz}contacto/)
+${demos.map((n) => `- [${n.rubro}](${raiz}${n.slug}/): ${n.tagline}`).join('\n')}
 `, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

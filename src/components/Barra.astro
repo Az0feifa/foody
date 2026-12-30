@@ -1,0 +1,73 @@
+---
+import { RAIZ, demos, paquetes, type Negocio } from '../negocios';
+interface Props { n: Negocio; pagina: string }
+const { n, pagina } = Astro.props;
+const ruta = (d: Negocio) => `${RAIZ}/${d.slug}/${pagina ? `${pagina}/` : ''}`;
+---
+<div class="barra-demo fixed inset-x-0 top-0 z-[45] h-[52px] border-b border-black/15 bg-white font-sans text-[14px] text-black" role="region" aria-label="Barra de muestra">
+  <div class="mx-auto flex h-full max-w-[1440px] items-center gap-2 px-3 sm:gap-4 sm:px-8 lg:px-12">
+    <a href={`${RAIZ}/`} class="shrink-0 rounded-full px-1 text-[17px] font-extrabold tracking-tight focus-visible:outline-2 focus-visible:outline-black" aria-label="Foody, ver todos los negocios">Foody</a>
+
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Cambiar de negocio">
+      {demos.map((d) => (
+        <a href={ruta(d)} aria-current={d.slug === n.slug ? 'true' : undefined} class:list={['flex items-center gap-2 rounded-full py-1 pl-1 pr-4 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black', d.slug === n.slug ? 'bg-cacao text-white' : 'hover:bg-black/10']}>
+          <img src={`${RAIZ}/img/${d.hero.img}-160.webp`} alt="" width="32" height="32" class="h-8 w-8" />{d.rubro}
+        </a>
+      ))}
+    </nav>
+    <select data-ir class="h-9 min-w-0 flex-1 rounded-full border border-black/40 bg-white px-3 font-semibold lg:hidden" aria-label="Negocio">
+      {demos.map((d) => <option value={ruta(d)} selected={d.slug === n.slug}>{d.rubro}</option>)}
+    </select>
+
+    <div class="ml-auto hidden items-center gap-3 lg:flex" role="radiogroup" aria-label="Paquete">
+      <span>Paquete</span>
+      <div class="flex rounded-full bg-black/10 p-1">
+        {paquetes.map((p) => (
+          <label class="cursor-pointer">
+            <input type="radio" name="paquete-barra" value={p.id} data-paquete class="peer sr-only" />
+            <span class="block rounded-full px-4 py-1.5 font-semibold transition peer-checked:bg-white peer-checked:shadow-sm peer-focus-visible:outline-2 peer-focus-visible:outline-black">{p.name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+    <select data-paquete class="h-9 min-w-0 flex-1 rounded-full border border-black/40 bg-white px-3 font-semibold lg:hidden" aria-label="Paquete">
+      {paquetes.map((p) => <option value={p.id}>{p.name}</option>)}
+    </select>
+
+    <button type="button" data-copiar={`${RAIZ}/${n.slug}/`} data-nombre={n.rubro} class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-black font-semibold text-white transition hover:bg-black/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black lg:flex lg:w-auto lg:gap-2 lg:px-4" aria-label="Copiar el enlace para el cliente">
+      <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>
+      <span class="hidden lg:inline" aria-hidden="true">Copiar enlace para el cliente</span>
+    </button>
+  </div>
+</div>
+<script>
+  import { toast } from '../scripts/ui';
+  import { navigate } from 'astro:transitions/client';
+  const orden = ['basica', 'pedidos', 'completa'];
+  const dice: Record<string, string> = { basica: 'Básica: menú y botón de WhatsApp', pedidos: 'Pedidos: se sumaron el carrito y el encargo con fecha', completa: 'Completa: se sumaron combos, recomendador y armador' };
+  document.addEventListener('astro:page-load', () => {
+    const barra = document.querySelector('.barra-demo'); if (!barra) return;
+    const raiz = document.documentElement;
+    const marcar = () => barra.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-paquete]').forEach((c) => { if (c instanceof HTMLInputElement) c.checked = c.value === raiz.dataset.plan; else c.value = raiz.dataset.plan!; });
+    marcar();
+    barra.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-paquete]').forEach((c) => c.addEventListener('change', () => {
+      const p = c.value;
+      try { sessionStorage.setItem('paquete', p); } catch {}
+      const url = new URL(location.href); if (url.searchParams.has('paquete')) { url.searchParams.set('paquete', p); history.replaceState(history.state, '', url); }
+      if (orden.indexOf(raiz.dataset.pide || 'basica') > orden.indexOf(p)) { navigate(raiz.dataset.inicio!); return; }
+      const cambia = () => { raiz.dataset.plan = p; marcar(); };
+      const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !quieto) {
+        // Si se cambia de página a media transición, el navegador la corta: no es un error.
+        const t = document.startViewTransition(cambia); t.ready.catch(() => {}); t.finished.catch(() => {});
+      } else cambia();
+      toast(dice[p]);
+    }));
+    barra.querySelector<HTMLSelectElement>('[data-ir]')!.addEventListener('change', (e) => navigate((e.target as HTMLSelectElement).value));
+    const copiar = barra.querySelector<HTMLButtonElement>('[data-copiar]')!;
+    copiar.addEventListener('click', async () => {
+      const url = `${location.origin}${copiar.dataset.copiar}?paquete=${raiz.dataset.plan}&cliente=1`;
+      try { await navigator.clipboard.writeText(url); toast('Enlace copiado. El cliente lo abre sin esta barra.'); } catch { prompt('Copiá este enlace para el cliente:', url); }
+    });
+  });
+</script>

@@ -1,14 +1,13 @@
 // Pedido de la muestra: vive en localStorage; solo sale de aquí cuando la persona abre WhatsApp.
 export interface CartItem { id: string; slug: string; name: string; kind: string; opt: string; optLabel: string; price: number; qty: number; img: string }
-const KEY = 'spongy-pedido-v1';
+// Cada negocio guarda su propio pedido.
+const key = () => `pedido:${document.body.dataset.negocio}`;
 const MAX = 20;
-export const WA = '50685775234';
 
 export const fmt = (n: number) => '₡' + new Intl.NumberFormat('es-CR', { maximumFractionDigits: 0 }).format(n).replace(/\u00a0/g, ' ');
-const base = () => document.body.dataset.base || '';
-export const thumb = (id: string, w = 480) => `${base()}/img/${id}-${w <= 480 ? 480 : 900}.webp`;
-export const getCart = (): CartItem[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
-const save = (c: CartItem[]) => { localStorage.setItem(KEY, JSON.stringify(c)); document.dispatchEvent(new CustomEvent('cart:change')); };
+export const thumb = (id: string, w = 480) => `${document.body.dataset.raiz || ''}/img/${id}-${w <= 480 ? 480 : 900}.webp`;
+export const getCart = (): CartItem[] => { try { return JSON.parse(localStorage.getItem(key()) || '[]'); } catch { return []; } };
+const save = (c: CartItem[]) => { localStorage.setItem(key(), JSON.stringify(c)); document.dispatchEvent(new CustomEvent('cart:change')); };
 export const subtotal = (c = getCart()) => c.reduce((s, i) => s + i.price * i.qty, 0);
 export const count = (c = getCart()) => c.reduce((s, i) => s + i.qty, 0);
 export const clearCart = () => save([]);
@@ -24,7 +23,7 @@ export function setQty(id: string, qty: number) {
   save(getCart().map((i) => (i.id === id ? { ...i, qty: Math.max(0, Math.min(qty, MAX)) } : i)).filter((i) => i.qty > 0));
 }
 
-export const waUrl = (text: string) => `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+export const waUrl = (text: string) => `https://wa.me/${document.body.dataset.wa || ''}?text=${encodeURIComponent(text)}`;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]!));
 

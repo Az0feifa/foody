@@ -1,0 +1,25 @@
+---
+// Decide el paquete antes de pintar: ?paquete=basica|pedidos|completa. Con &cliente=1 se esconde la barra de muestra.
+---
+<script is:inline>
+  (() => {
+    const orden = ['basica', 'pedidos', 'completa'];
+    const lee = (s, k) => { try { return window[s].getItem(k); } catch { return null; } };
+    const pone = (s, k, v) => { try { window[s].setItem(k, v); } catch {} };
+    const aplicar = () => {
+      const h = document.documentElement, d = h.dataset;
+      if (!d.negocio) { try { Object.keys(localStorage).filter((k) => k.startsWith('cliente:')).forEach((k) => localStorage.removeItem(k)); } catch {} return; }
+      const q = new URLSearchParams(location.search), kc = 'cliente:' + d.negocio, kp = d.barra === undefined ? 'paquete:' + d.negocio : 'paquete';
+      const pedido = orden.includes(q.get('paquete')) ? q.get('paquete') : null;
+      if (q.get('cliente') === '1') pone('localStorage', kc, pedido || 'completa');
+      const fijo = lee('localStorage', kc), guardado = lee('sessionStorage', kp);
+      if (pedido) pone('sessionStorage', kp, pedido);
+      const p = pedido || (orden.includes(fijo) && fijo) || (orden.includes(guardado) && guardado) || 'completa';
+      d.plan = p;
+      if (fijo) d.cliente = '';
+      if (orden.indexOf(d.pide) > orden.indexOf(p)) location.replace(d.inicio);
+    };
+    aplicar();
+    document.addEventListener('astro:after-swap', aplicar);
+  })();
+</script>

@@ -1,16 +1,42 @@
-# Spongy · muestra de menú en línea
+# Foody · un menú en línea que se adapta a cada negocio
 
-Propuesta de sitio para Spongy (donas, berlinas y queques por encargo, Guápiles). Hecho con Astro y Tailwind CSS.
+**[Ver en vivo](https://foody-cr.netlify.app/)**
 
-- Contacto y redes: los públicos del negocio, en `src/data/store.ts`.
-- **De ejemplo:** productos, sabores, combos, precios y fotos (generadas con IA). Se cambian en `src/data/store.ts` y `public/img/`.
-- Los pedidos no pasan por ningún servidor: se arma un mensaje y se abre WhatsApp.
-- Todas las páginas llevan `noindex` mientras sea una muestra.
+Un solo sitio con varias versiones para mostrarle a cada cliente la que le sirve. Cambia la marca, los colores, la letra, las fotos y el menú; el diseño y las animaciones son los mismos.
+
+| Dirección | Qué muestra |
+| --- | --- |
+| `/` | Selector de negocios y comparación de paquetes |
+| `/donas/` `/pizzeria/` `/soda/` | Un negocio de muestra por rubro (marcas ficticias) |
+
+## Paquetes
+
+La barra de arriba cambia de negocio y de paquete en vivo.
+
+- **Básica:** menú, fichas y botón de WhatsApp.
+- **Pedidos:** suma carrito y pedido con fecha.
+- **Completa:** suma combos, recomendador y armador (queque, pizza o casado).
+
+## Enlace para un cliente
+
+El botón **Copiar enlace para el cliente** arma una dirección como `/pizzeria/?paquete=pedidos&cliente=1`: abre solo ese negocio, con ese paquete y sin la barra. Para recuperar la barra en el mismo navegador, abrí la portada (`/`).
+
+## Sumar un negocio
+
+1. Copiá `src/negocios/pizzeria.ts` con otro nombre y cambiá los datos.
+2. Poné las fotos en `public/img/` (`nombre-480.webp` y `nombre-900.webp`; la del inicio en 160, 700 y 1400).
+3. Agregalo a la lista de `src/negocios/index.ts`. Las páginas salen solas.
+
+Con `demo: false` el negocio tiene su dirección, pero no sale en el selector, no muestra la barra y no entra al mapa del sitio. No es privado: quien tenga la dirección lo puede abrir.
+
+## Notas
+
+- Productos, precios y fotos (generadas con IA) son de ejemplo.
+- Los pedidos no pasan por ningún servidor: se arma un mensaje y se abre WhatsApp. Las marcas ficticias no tienen número, así que WhatsApp deja escoger el contacto.
+- Todas las páginas llevan `noindex` mientras sean una muestra.
 
 ```bash
 npm install
 npm run dev
 npm run build
 ```
-
-Se publica en GitHub Pages con `.github/workflows/deploy.yml` al subir cambios a `main`.

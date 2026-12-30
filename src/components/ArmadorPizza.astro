@@ -1,0 +1,26 @@
+---
+// Reparte n piezas en espiral dentro del radio r; cada ingrediente arranca en otro ángulo para no encimarse.
+const reparte = (n: number, r: number, giro: number) => Array.from({ length: n }, (_, i) => {
+  const a = ((i * 137.5 + giro) * Math.PI) / 180, d = Math.sqrt((i + 0.6) / n) * r;
+  return { x: 260 + Math.cos(a) * d, y: 260 + Math.sin(a) * d, g: (i * 71) % 360 };
+});
+const t = (p: { x: number; y: number; g: number }) => `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.g})`;
+---
+<svg id="dibujo" class="dibujo block w-full" viewBox="0 0 520 520" role="img" aria-label="Vista previa de la pizza">
+  <circle cx="260" cy="268" r="246" fill="#8f3416" opacity=".45" />
+  <circle cx="260" cy="260" r="246" fill="#c98d4f" /><circle cx="260" cy="260" r="236" fill="none" stroke="#b67a3d" stroke-width="3" />
+  <g data-escala="size" style="transform-origin:260px 260px;transition:transform .7s var(--ease-masa)">
+    <circle cx="260" cy="260" r="224" fill="#e0a052" />
+    {reparte(22, 1, 0).map((_, i) => { const a = (i / 22) * Math.PI * 2; return <ellipse cx={260 + Math.cos(a) * 211} cy={260 + Math.sin(a) * 211} rx={i % 3 ? 9 : 15} ry={i % 3 ? 6 : 9} transform={`rotate(${(a * 180) / Math.PI + 90} ${260 + Math.cos(a) * 211} ${260 + Math.sin(a) * 211})`} fill={i % 3 ? '#c67a30' : '#8a4a1c'} opacity=".75" />; })}
+    <circle data-fill="salsa" cx="260" cy="260" r="192" />
+    <circle cx="260" cy="260" r="180" fill="#ffe3a3" opacity=".72" />
+    {reparte(16, 160, 20).map((p, i) => <ellipse cx={p.x} cy={p.y} rx={22 + (i % 4) * 6} ry={17 + (i % 3) * 6} transform={`rotate(${p.g} ${p.x} ${p.y})`} fill="#fff4d2" />)}
+    {reparte(14, 165, 77).map((p) => <circle cx={p.x} cy={p.y} r="5" fill="#d98a35" opacity=".6" />)}
+    <g data-ver="ing:pepperoni">{reparte(13, 158, 0).map((p) => <g transform={t(p)}><circle cy="3" r="25" fill="#7d1a12" opacity=".5" /><circle r="25" fill="#b3271c" /><circle r="19" fill="#c93a29" /><circle cx="-7" cy="-5" r="3" fill="#f08a6c" /><circle cx="6" cy="6" r="2.500" fill="#f08a6c" /><circle cx="7" cy="-8" r="2" fill="#f08a6c" /></g>)}</g>
+    <g data-ver="ing:hongos">{reparte(11, 160, 40).map((p) => <g transform={t(p)}><path d="M-20 0C-20-22 20-22 20 0c0 7-10 6-13 4v13c0 5-14 5-14 0V4c-3 2-13 3-13-4Z" fill="#d9b48a" stroke="#8c6541" stroke-width="3" /></g>)}</g>
+    <g data-ver="ing:chile">{reparte(12, 162, 95).map((p, i) => <path transform={t(p)} d="M-20 6C-12-16 14-16 20 4" fill="none" stroke={i % 2 ? '#e8b01e' : '#3f9448'} stroke-width="8" stroke-linecap="round" />)}</g>
+    <g data-ver="ing:pina">{reparte(12, 160, 65).map((p) => <path transform={t(p)} d="M-15-10 13-14 17 8-10 14Z" fill="#ffd03a" stroke="#d99a12" stroke-width="3" stroke-linejoin="round" />)}</g>
+    <g data-ver="ing:aceitunas">{reparte(16, 165, 120).map((p) => <circle cx={p.x} cy={p.y} r="8.500" fill="none" stroke="#2a2430" stroke-width="7" />)}</g>
+    <g data-ver="ing:albahaca">{reparte(8, 140, 150).map((p) => <g transform={t(p)}><path d="M-24 0C-12-18 14-16 26 0 14 16-12 18-24 0Z" fill="#2f8a3c" /><path d="M-22 0H22" stroke="#8fcf7a" stroke-width="2" /></g>)}</g>
+  </g>
+</svg>

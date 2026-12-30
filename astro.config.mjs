@@ -10,6 +10,9 @@ export default defineConfig({
   site: enNetlify ? process.env.URL : 'https://az0feifa.github.io',
   base: enNetlify ? '/' : '/foody',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [
+    // Las propuestas para negocios reales no se listan.
+    sitemap({ filter: (p) => !p.includes('/spongy/') }),
+  ],
   vite: { plugins: [tailwindcss()] },
 });

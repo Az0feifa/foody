@@ -1,0 +1,33 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ProductCard from '../../../components/ProductCard.astro';
+import { RAIZ, negocios, photo, srcset, waLink, type Negocio, type Season } from '../../../negocios';
+export const getStaticPaths = () => negocios.flatMap((n) => n.seasons.map((s) => ({ params: { negocio: n.slug, slug: s.slug }, props: { n, s } })));
+const { n, s } = Astro.props as { n: Negocio; s: Season };
+const { seasons, products, especiales: e } = n;
+const items = products.filter((p) => p.season === s.slug);
+const extra = products.filter((p) => p.kind !== 'Combos' && p.season !== s.slug).slice(0, 4 - (items.length % 4 || 4) || 4);
+const base = `${RAIZ}/${n.slug}`;
+---
+<Base n={n} pagina="especiales" desde="completa" title={`${e.nav}: ${s.title}`} description={`${s.blurb} Ejemplo de ${n.name}.`} breadcrumbs={[{ name: e.nav, href: '/especiales/' }, { name: s.title, href: `/especiales/${s.slug}/` }]}>
+  <section class="overflow-hidden" style={`background:${s.bg};color:${s.ink}`}>
+    <div class="container-x grid items-center gap-8 py-12 lg:grid-cols-2 lg:py-16">
+      <div>
+        <p class="font-semibold">{s.title}, {s.when.toLowerCase()}</p>
+        <h1 class="display mt-3 text-[calc(clamp(3.4rem,8.4vw,8.5rem)*var(--titular,1))] leading-[0.9]">{s.line.map((l, i) => <span class="line-mask"><span style={`--i:${i}`}>{l}</span></span>)}</h1>
+        <p class="fade-late mt-6 max-w-md text-lg leading-relaxed">{s.blurb}</p>
+        <a href={waLink(n, `Hola ${n.name}, quiero preguntar por "${items[0].name}".`)} target="_blank" rel="noopener" class="btn mt-8 border-2 border-current hover:bg-white/20">{e.pregunta}</a>
+      </div>
+      <div class="mx-auto aspect-[4/5] w-full max-w-[540px] overflow-hidden rounded-[48px]"><img src={photo(s.img)} srcset={srcset(s.img)} sizes="(min-width:1024px) 45vw, 100vw" alt="" class="hero-img h-full w-full object-cover" transition:name={`banner-${s.slug}`} /></div>
+    </div>
+  </section>
+  <section class="container-x pt-10">
+    <nav class="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]" aria-label={e.nav}>
+      {seasons.map((o) => <a href={`${base}/especiales/${o.slug}/`} aria-current={o.slug === s.slug ? 'page' : undefined} class={`shrink-0 rounded-full border px-5 py-2 font-medium ${o.slug === s.slug ? 'border-cacao bg-cacao text-azucar' : 'border-nube bg-white hover:border-cacao'}`}>{o.title}</a>)}
+    </nav>
+    <h2 class="display mt-12 text-4xl">Para acompañar</h2>
+    <div class="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+      {[...items, ...extra].map((p) => <ProductCard n={n} product={p} vt />)}
+    </div>
+  </section>
+</Base>

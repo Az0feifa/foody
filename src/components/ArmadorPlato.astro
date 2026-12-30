@@ -1,0 +1,27 @@
+---
+const granos = (n: number, cx: number, cy: number, rx: number, ry: number) => Array.from({ length: n }, (_, i) => {
+  const a = (i * 137.5 * Math.PI) / 180, d = Math.sqrt((i + 0.5) / n);
+  return { x: cx + Math.cos(a) * d * rx, y: cy + Math.sin(a) * d * ry, g: (i * 53) % 180 };
+});
+---
+<svg id="dibujo" class="dibujo block w-full" viewBox="0 0 520 520" role="img" aria-label="Vista previa del casado">
+  <circle cx="264" cy="272" r="240" fill="#0c3238" opacity=".28" />
+  <circle cx="260" cy="260" r="240" fill="#fff" /><circle cx="260" cy="260" r="236" fill="none" stroke="#1f4fae" stroke-width="7" /><circle cx="260" cy="260" r="196" fill="#f1f5f4" />
+  <g transform="translate(260 262) scale(1.14) translate(-256 -258)">
+  <!-- arroz -->
+  <ellipse cx="205" cy="160" rx="82" ry="66" fill="#fffdf4" />{granos(70, 205, 158, 80, 64).map((p) => <ellipse cx={p.x} cy={p.y} rx="8" ry="3.200" transform={`rotate(${p.g} ${p.x} ${p.y})`} fill="#fff" stroke="#ded6bd" stroke-width="1.200" />)}
+  <!-- frijoles -->
+  <ellipse data-fill="frijol" cx="338" cy="172" rx="76" ry="70" />{granos(46, 338, 170, 72, 66).map((p) => <g transform={`rotate(${p.g} ${p.x} ${p.y})`}><ellipse data-fill="frijol" cx={p.x} cy={p.y} rx="11" ry="7" stroke="#fff" stroke-opacity=".28" stroke-width="1.500" /><ellipse cx={p.x - 3} cy={p.y - 2} rx="3" ry="1.500" fill="#fff" opacity=".5" /></g>)}
+  <!-- el fuerte -->
+  <g data-ver="fuerte:bistec"><path d="M262 262c34-26 118-28 150 6 24 26 8 82-34 96-50 18-108 8-126-24-14-26-12-62 10-78Z" fill="#6e3a24" /><path d="M280 288c30-14 82-14 108 6M276 318c34-14 86-10 112 6M292 346c24-8 54-6 74 0" fill="none" stroke="#472112" stroke-width="7" stroke-linecap="round" /><g fill="none" stroke="#f0d28d" stroke-width="7"><circle cx="322" cy="300" r="24" /><circle cx="352" cy="322" r="20" /><circle cx="306" cy="334" r="16" /></g></g>
+  <g data-ver="fuerte:pollo"><path d="M262 270c26-34 100-36 128 0 22 28 8 66-24 78l26 34c10 14-8 28-20 16l-30-36c-34 4-72-4-84-30-10-20-10-44 4-62Z" fill="#d98a3a" /><path d="M284 284c20-16 62-18 82 0M282 314c26-10 62-8 84 4" fill="none" stroke="#9c5418" stroke-width="7" stroke-linecap="round" /><circle cx="384" cy="394" r="12" fill="#fff6e2" /></g>
+  <g data-ver="fuerte:pescado"><path d="M248 312c34-54 104-54 142-6l34-28c6 20 4 44-2 62l-32-22c-36 44-106 44-142-6Z" fill="#dba452" /><path d="M300 282c10 18 10 42 0 60M330 276c10 22 10 50 0 72M358 288c6 14 6 34 0 48" fill="none" stroke="#a96f24" stroke-width="6" stroke-linecap="round" /><circle cx="276" cy="304" r="5" fill="#3a2410" /><path d="M330 346c30 0 44 18 44 34-26 4-46-10-44-34Z" fill="#cde05a" stroke="#7d9a22" stroke-width="4" /></g>
+  <!-- acompañamientos -->
+  <g data-ver="ing:maduro">{[[132, 262, -20], [168, 296, 15], [118, 306, -8]].map(([x, y, g]) => <g transform={`translate(${x} ${y}) rotate(${g})`}><ellipse rx="40" ry="20" fill="#8a4312" /><ellipse cy="-3" rx="35" ry="16" fill="#e79a26" /><path d="M-20-3H18" stroke="#a55a12" stroke-width="4" stroke-linecap="round" /></g>)}</g>
+  <g data-ver="ing:ensalada">{granos(20, 106, 204, 34, 40).map((p, i) => <path transform={`translate(${p.x} ${p.y}) rotate(${p.g})`} d="M-16 0C-8-9 8-9 16 0" fill="none" stroke={['#8cc152', '#d6eab0', '#f08a2c', '#5da03c'][i % 4]} stroke-width="6" stroke-linecap="round" />)}<circle cx="98" cy="190" r="17" fill="#e03a2a" stroke="#ffb3a3" stroke-width="4" /></g>
+  <g data-ver="ing:huevo"><path d="M196 352c16-26 62-24 74 2 14 28-4 66-40 68-38 2-52-42-34-70Z" fill="#fff" stroke="#e9d3a4" stroke-width="4" /><circle cx="232" cy="382" r="19" fill="#ffb31f" /><circle cx="226" cy="375" r="5" fill="#fff" opacity=".8" /></g>
+  <g data-ver="ing:picadillo">{granos(26, 158, 362, 32, 26).map((p, i) => <rect x={p.x - 5} y={p.y - 5} width="11" height="11" rx="2.500" transform={`rotate(${p.g} ${p.x} ${p.y})`} fill={['#e8c65a', '#d9572b', '#7fae3f'][i % 3]} />)}</g>
+  <g data-ver="ing:tortilla"><path d="M196 96a62 62 0 0 1 118-28c-30 40-76 48-118 28Z" fill="#f2d385" stroke="#d6a94a" stroke-width="4" /><g fill="#b97e2c"><circle cx="230" cy="74" r="4" /><circle cx="262" cy="58" r="5" /><circle cx="284" cy="76" r="3" /></g></g>
+  <g data-ver="ing:aguacate">{[0, 1, 2].map((i) => <path transform={`translate(${296 + i * 24} ${416 - i * 7}) rotate(${-10 - i * 8})`} d="M-26 0C-16 26 16 26 26 0 14 10-14 10-26 0Z" fill="#d8e27a" stroke="#4c7a2c" stroke-width="5" />)}</g>
+  </g>
+</svg>

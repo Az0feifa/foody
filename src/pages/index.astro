@@ -1,300 +1,73 @@
 ---
-import Base from '../layouts/Base.astro';
-import ProductCard from '../components/ProductCard.astro';
-import Icon from '../components/Icon.astro';
-import { products, seasons, faqs, store, photo, srcset, fmt, minPrice, qvData } from '../data/store';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const u = (p: string) => `${base}${p}`;
-const bySlug = (s: string) => products.find((p) => p.slug === s)!;
-const classics = ['dona-fresa', 'berlina-crema', 'dona-chocolate', 'berlina-dulce-de-leche'].map(bySlug);
-const rail = ['combo-cumple', 'combo-navidad-donas', 'queque-chocolate', 'combo-mama', 'berlina-fresa', 'combo-patrio', 'queque-vainilla'].map(bySlug);
-const words = ['glaseadas', 'rellenas', 'con chispas', 'espolvoreadas', 'por docena', 'para compartir', 'para no compartir'];
-const look = [
-  { p: bySlug('dona-fresa'), x: 19, y: 52 },
-  { p: bySlug('queque-chocolate'), x: 53, y: 20 },
-  { p: bySlug('berlina-crema'), x: 84, y: 56 },
+import Portada from '../layouts/Portada.astro';
+import { RAIZ, demos, paquetes } from '../negocios';
+const estilo = (t: Record<string, string>) => Object.entries(t).map(([k, v]) => `${k}:${v}`).join(';');
+const filas: [string, number][] = [
+  ['Portada, menú con buscador y ficha de cada producto', 0],
+  ['Botón de WhatsApp con el mensaje escrito', 0],
+  ['Preguntas frecuentes, contacto y mapa', 0],
+  ['Carrito y vista rápida', 1],
+  ['Pedido con nombre, fecha y nota', 1],
+  ['Combos por temporada o plato del día', 2],
+  ['Recomendador de tres preguntas', 2],
+  ['Armador: queque, pizza o casado a la medida', 2],
 ];
-const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, kind: p.kind, taste: p.taste, ideal: p.ideal, season: p.season ?? '', img: p.img, price: minPrice(p) })));
+const resumen = ['Para mostrar el menú y que escriban.', 'Para recibir el pedido ya armado.', 'Para vender más en cada visita.'];
 ---
-<Base hero>
-  <!-- Inicio -->
-  <section data-hero class="relative min-h-[100svh] overflow-hidden bg-yema text-cacao">
-    <div class="absolute left-1/2 top-[84px] w-[100vw] -translate-x-[24%] sm:w-[80vw] lg:left-auto lg:right-[-15vw] lg:top-1/2 lg:w-[min(66vw,118svh)] lg:translate-x-0 lg:-translate-y-[46%]">
-      <div class="donut-roll">
-        <button id="donut" type="button" class="block w-full cursor-pointer rounded-full focus-visible:outline-4 focus-visible:outline-cacao" aria-label="Apachar la dona">
-          <span class="block" data-squish><img data-spin="0.14" class="donut-spin block w-full" src={`${base}/img/hero-1400.webp`} srcset={`${base}/img/hero-700.webp 700w, ${base}/img/hero-1400.webp 1400w`} sizes="(min-width:1024px) 66vw, 100vw" width="1400" height="1400" alt="Dona con glaseado rosado y chispas vista desde arriba" fetchpriority="high" /></span>
-        </button>
+<Portada title="Foody: menús en línea para negocios de comida" description="Sitios de muestra para donas, pizzería y soda. Cambiá de negocio y de paquete y mirá cómo se adapta.">
+  <main>
+    <section class="flex min-h-[100svh] flex-col">
+      <div class="mx-auto grid w-full max-w-[1440px] gap-4 px-5 pb-7 pt-7 sm:px-8 lg:grid-cols-[auto_1fr_auto] lg:items-end lg:gap-14 lg:px-12 lg:pb-9">
+        <p class="text-[22px] font-extrabold tracking-tight lg:self-start">Foody</p>
+        <h1 class="max-w-[18ch] text-[clamp(2.1rem,4.4vw,4.2rem)] font-extrabold leading-[0.98] tracking-[-0.035em]">Un menú en línea que se adapta a cada negocio</h1>
+        <p class="max-w-[30ch] text-lg leading-snug">Entrá a uno y cambiá de negocio o de paquete desde la barra de arriba.</p>
       </div>
-    </div>
-    <div class="pointer-events-none absolute left-[3vw] top-[116px] w-[24vw] lg:left-auto max-w-[250px] lg:right-[46vw] lg:top-[13svh] lg:w-[11vw]"><div data-parallax="0.35"><div class="pop-in" style="--p:1.3s"><img class="bob w-full" src={`${base}/img/float-choco-720.webp`} width="720" height="645" alt="" /></div></div></div>
-    <div class="pointer-events-none absolute bottom-[4svh] right-[2vw] hidden w-[17vw] max-w-[330px] lg:block"><div data-parallax="-0.25"><div class="pop-in" style="--p:1.5s"><img class="bob w-full" style="--d:-3s" src={`${base}/img/float-berlina-720.webp`} width="720" height="672" alt="" /></div></div></div>
-
-    <div class="hero-body container-x relative flex min-h-[100svh] flex-col justify-end pb-8 pt-[calc(84px+86vw)] sm:pt-[calc(84px+66vw)] lg:pb-16 lg:pt-40 pointer-events-none">
-      <h1 class="display text-[clamp(3.6rem,9.6vw,10.5rem)] leading-[0.9]">
-        <span class="line-mask"><span style="--i:0">Se antoja,</span></span>
-        <span class="line-mask"><span style="--i:1">se encarga,</span></span>
-        <span class="line-mask"><span style="--i:2">se acaba</span></span>
-      </h1>
-      <div class="fade-late pointer-events-auto mt-5 max-w-[30rem]">
-        <p class="font-medium leading-relaxed sm:text-lg">Donas, berlinas y queques por encargo en Coopevigua 2, Guápiles. Escogés aquí y el pedido le llega escrito al WhatsApp de Spongy.</p>
-        <div class="mt-5 flex flex-wrap gap-2.5">
-          <a href={u('/menu/')} class="btn-solid max-sm:px-5">Ver el menú</a>
-          <a href="#temporadas" class="btn-line max-sm:px-5"><span>Combos<span class="max-sm:hidden"> de temporada</span></span></a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Cinta -->
-  <div class="overflow-hidden bg-fresa py-5 text-azucar" aria-hidden="true">
-    <div class="marquee display gap-8 whitespace-nowrap pl-8 text-3xl sm:text-5xl">
-      {[...words, ...words].map((n) => <span class="flex items-center gap-8">{n}<img src={`${base}/img/hero-160.webp`} alt="" width="56" height="56" class="turn h-11 w-11 sm:h-14 sm:w-14" /></span>)}
-    </div>
-  </div>
-
-  <!-- Temporadas -->
-  <section id="temporadas" class="scroll-mt-[72px] overflow-hidden" style={`--bg:${seasons[0].bg};--ink:${seasons[0].ink}`} aria-labelledby="h-temp">
-    <div class="container-x pb-20 pt-20 lg:pb-24">
-      <h2 id="h-temp" data-reveal class="display max-w-3xl text-4xl leading-none sm:text-5xl">Cada fecha trae su caja</h2>
-      <div class="mt-8 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none]" role="tablist" aria-label="Temporadas">
-        {seasons.map((s, i) => <button type="button" role="tab" id={`tab-${s.slug}`} aria-controls={`pan-${s.slug}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-bg={s.bg} data-ink={s.ink} class="season-tab shrink-0 rounded-full border-2 border-current px-5 py-2.5 font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current">{s.title}</button>)}
-      </div>
-      <div class="mt-10 grid">
-        {seasons.map((s, i) => (
-          <div id={`pan-${s.slug}`} role="tabpanel" aria-labelledby={`tab-${s.slug}`} class:list={['season-panel grid items-center gap-10 lg:grid-cols-[1.05fr_1fr] lg:gap-16', { on: i === 0 }]}>
-            <div class="min-w-0">
-              <p class="font-semibold">{s.when}</p>
-              <p class="display mt-3 text-[clamp(3.2rem,8vw,8.4rem)] leading-[0.9]">{s.line.map((l, j) => <span class="line-mask"><span style={`--i:${j}`}>{l}</span></span>)}</p>
-              <p class="mt-6 max-w-md text-lg leading-relaxed">{s.blurb}</p>
-              <ul class="mt-8 max-w-lg divide-y divide-current/30 border-y border-current/30">
-                {products.filter((p) => p.season === s.slug).map((p) => (
-                  <li><button type="button" class="group flex w-full items-center justify-between gap-4 py-4 text-left" data-quickview={qvData(p)}><span class="display text-xl sm:text-2xl">{p.name}</span><span class="shrink-0 text-right text-sm"><span class="block text-base font-semibold">{fmt(minPrice(p))}</span>de ejemplo</span></button></li>
-                ))}
-              </ul>
-              <a href={u(`/temporadas/${s.slug}/`)} class="btn mt-8 border-2 border-current hover:bg-white/20">Ver {s.title.toLowerCase()}</a>
-            </div>
-            <div class="season-photo mx-auto aspect-[4/5] w-full max-w-[620px] overflow-hidden rounded-[48px]"><img src={photo(s.img)} srcset={srcset(s.img)} sizes="(min-width:1024px) 45vw, 100vw" alt={`Combo de ejemplo: ${s.title}`} loading="lazy" class="h-full w-full object-cover" /></div>
-          </div>
+      <nav class="paneles flex flex-1 flex-col lg:flex-row" aria-label="Negocios de muestra">
+        {demos.map((n, i) => (
+          <a href={`${RAIZ}/${n.slug}/`} style={`${estilo(n.tema)};--i:${i}`} class="panel group relative block min-h-[27svh] flex-1 overflow-hidden bg-yema text-cacao focus-visible:outline-4 focus-visible:-outline-offset-8 focus-visible:outline-cacao">
+            <span class="relative z-10 flex h-full flex-col justify-between p-5 sm:p-8 lg:absolute lg:inset-x-0 lg:top-0 lg:h-auto lg:p-10">
+              <span class="display text-[clamp(2.3rem,3.9vw,4.4rem)] leading-none">{n.rubro}</span>
+              <span class="mt-3 max-w-[15ch] sm:max-w-[21ch] text-[17px] font-medium leading-snug">{['Encargos por fecha y queques a la medida', 'Combos y pizza a tu gusto', 'Plato del día y casado a tu gusto'][i]}</span>
+            </span>
+            <span class="plato absolute" aria-hidden="true"><img src={`${RAIZ}/img/${n.hero.img}-1400.webp`} srcset={`${RAIZ}/img/${n.hero.img}-700.webp 700w, ${RAIZ}/img/${n.hero.img}-1400.webp 1400w`} sizes="(min-width:64rem) 48vw, 75vw" alt="" class="block w-full" /></span>
+          </a>
         ))}
+      </nav>
+    </section>
+
+    <section class="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28" aria-labelledby="h-paq">
+      <h2 id="h-paq" class="max-w-[16ch] text-[clamp(2rem,4.4vw,4rem)] font-extrabold leading-none tracking-[-0.035em]">Tres paquetes, según lo que haga falta</h2>
+      <div class="relative mt-12 overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead><tr class="align-bottom">
+            <td></td>
+            {paquetes.map((p, i) => <th scope="col" class="w-[19%] px-1 pb-4 font-normal sm:w-[21%] sm:px-4 sm:pb-6"><span class="block text-[15px] sm:text-2xl font-extrabold tracking-tight">{p.name}</span><span class="mt-1 hidden text-[15px] sm:block leading-snug">{resumen[i]}</span></th>)}
+          </tr></thead>
+          <tbody>
+            {filas.map(([t, desde]) => (
+              <tr class="border-t border-black/15"><th scope="row" class="py-4 pr-3 text-[15px] leading-snug sm:pr-6 sm:text-[17px] font-medium">{t}</th>
+                {paquetes.map((_, i) => <td class="px-3 py-4 sm:px-4">{i >= desde ? <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Incluido"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg> : <span class="sr-only">No incluido</span>}</td>)}
+              </tr>
+            ))}
+            <tr class="border-t border-black/15 align-top"><th scope="row" class="py-6 pr-3 text-[15px] sm:pr-6 sm:text-[17px] font-medium">Verlo en vivo</th>
+              {paquetes.map((p) => <td class="px-0 py-5 sm:px-3"><ul class="grid gap-1">{demos.map((n) => <li><a href={`${RAIZ}/${n.slug}/?paquete=${p.id}`} class="inline-flex items-center gap-2.5 rounded-full p-1 font-semibold underline-offset-4 transition hover:bg-black/10 hover:underline focus-visible:outline-2 focus-visible:outline-black" aria-label={`${n.rubro}, paquete ${p.name}`}><img src={`${RAIZ}/img/${n.hero.img}-160.webp`} alt="" width="36" height="36" loading="lazy" class="h-9 w-9" /><span class="max-sm:hidden sm:pr-3">{n.rubro}</span></a></li>)}</ul></td>)}
+            </tr>
+          </tbody>
+        </table>
       </div>
-    </div>
-  </section>
-
-  <!-- Menú por tipo -->
-  <section class="container-x pt-24" aria-labelledby="h-col">
-    <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-      <h2 id="h-col" data-reveal class="display text-5xl leading-none sm:text-7xl">¿Con hueco o sin hueco?</h2>
-      <a href={u('/menu/')} data-reveal class="link-u self-start font-semibold sm:self-auto">Ver el menú completo</a>
-    </div>
-    <div class="mt-12 grid gap-4 md:grid-cols-12 md:grid-rows-2 md:[height:min(92vh,900px)]">
-      {[
-        { t: 'Donas', d: 'Glaseadas, con chispas o bañadas en chocolate.', h: '/menu/?tipo=Donas', img: 'dona-chocolate', c: 'md:col-span-5 md:row-span-2', k: 'text-cacao' },
-        { t: 'Berlinas', d: 'Sin hueco, porque ahí va el relleno.', h: '/menu/?tipo=Berlinas', img: 'berlina-crema', c: 'md:col-span-4', k: 'text-cacao' },
-        { t: 'Queques', d: 'Para soplar candelas.', h: '/menu/?tipo=Queques', img: 'queque-vainilla', c: 'md:col-span-3', k: 'text-cacao' },
-        { t: 'Combos', d: 'Una caja distinta para cada fecha del año.', h: '/menu/?tipo=Combos', img: 'patria', c: 'md:col-span-7', k: 'text-azucar' },
-      ].map((c, i) => (
-        <a href={u(c.h)} class={`group relative block aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-auto ${c.c} ${c.k}`} data-reveal="clip" style={`--d:${i * 120}ms`}>
-          <img src={photo(c.img)} srcset={srcset(c.img)} sizes="(min-width:768px) 50vw, 100vw" alt="" loading="lazy" class="h-full w-full object-cover transition duration-[1600ms] ease-[var(--ease-silk)] group-hover:scale-[1.06]" />
-          <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[24px] bg-azucar p-5 text-cacao">
-            <div><h3 class="display text-3xl leading-none">{c.t}</h3><p class="mt-1.5 text-[15px] leading-snug text-cacao/75">{c.d}</p></div>
-            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cacao text-azucar transition duration-500 group-hover:rotate-[-45deg] group-hover:bg-fresa" aria-hidden="true"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-          </div>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- Para empezar -->
-  <section class="container-x pt-28" aria-labelledby="h-top">
-    <h2 id="h-top" data-reveal class="display text-5xl leading-none sm:text-7xl">Para empezar por algo</h2>
-    <div class="mt-12 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">
-      {classics.map((p, i) => <div data-reveal style={`--d:${i * 90}ms`}><ProductCard product={p} vt /></div>)}
-    </div>
-  </section>
-
-  <!-- La mesa -->
-  <section class="pt-28" aria-labelledby="h-look">
-    <div class="container-x grid items-center gap-12 lg:grid-cols-[1fr_1.6fr]">
-      <div data-reveal>
-        <h2 id="h-look" class="display text-5xl leading-none sm:text-7xl">La mesa del café</h2>
-        <p class="mt-6 max-w-md text-lg leading-relaxed text-cacao/75">Tocá un punto de la foto y agregalo al pedido sin salir de aquí.</p>
-        <ul class="mt-8 divide-y divide-nube border-y border-nube">
-          {look.map(({ p }) => (
-            <li><button class="flex w-full items-center justify-between gap-4 py-4 text-left" data-quickview={qvData(p)}><span class="display text-2xl">{p.name}</span><span class="shrink-0 font-semibold">{fmt(minPrice(p))}</span></button></li>
-          ))}
-        </ul>
-        <p class="mt-3 text-sm text-malta">Precios de ejemplo.</p>
-      </div>
-      <div class="relative aspect-[4/3] overflow-hidden rounded-[32px]" data-reveal="clip">
-        <img src={photo('mesa', 1600)} srcset={srcset('mesa')} sizes="(min-width:1024px) 60vw, 100vw" alt="Mesa amarilla con donas rosadas, queque de chocolate con fresas, berlinas y café" loading="lazy" class="h-full w-full object-cover" />
-        {look.map(({ p, x, y }) => (
-          <button class="hotspot absolute grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-azucar text-cacao shadow-lg transition hover:scale-110" style={`left:${x}%;top:${y}%`} data-quickview={qvData(p)} aria-label={`Ver ${p.name}`}>
-            <span class="h-3 w-3 rounded-full bg-fresa"></span>
-          </button>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Qué se te antoja -->
-  <section id="antojo" class="relative mt-28 overflow-hidden bg-cacao text-azucar" aria-labelledby="h-quiz">
-    <div class="pointer-events-none absolute -bottom-[300px] -left-[80px] w-[440px] lg:-bottom-[400px] lg:-left-[60px] lg:w-[620px]" aria-hidden="true"><div data-parallax="-0.08"><img data-spin="-0.06" src={`${base}/img/hero-700.webp`} alt="" loading="lazy" class="w-full" /></div></div>
-    <div class="container-x relative grid gap-12 pb-52 pt-24 lg:grid-cols-2 lg:pb-72 lg:pt-32">
-      <div data-reveal>
-        <h2 id="h-quiz" class="display text-5xl leading-none sm:text-7xl">Tres preguntas y sale un antojo</h2>
-        <p class="mt-6 max-w-md text-lg text-azucar/80">Para cuando querés todo y no sabés por dónde empezar.</p>
-      </div>
-      <form id="quiz" class="self-start rounded-[32px] bg-azucar p-6 text-cacao sm:p-10" data-items={quiz}>
-        {[
-          { k: 'g', q: '¿Para quién es?', o: [['antojo', 'Para mí'], ['compartir', 'Para compartir'], ['fiesta', 'Para una fiesta']] },
-          { k: 'm', q: '¿Qué forma?', o: [['Donas', 'Con hueco'], ['Berlinas', 'Con relleno'], ['Queques', 'Con candelas'], ['Combos', 'En caja surtida']] },
-          { k: 'f', q: '¿A qué debería saber?', o: [['Chocolate', 'Chocolate'], ['Fruta', 'Fresa'], ['Crema', 'Crema'], ['Dulce de leche', 'Dulce de leche'], ['Glaseado', 'Solo glaseado'], ['Surtido', 'De todo un poco']] },
-        ].map((s, i) => (
-          <fieldset class="quiz-step" data-step={i} hidden={i > 0}>
-            <legend class="text-sm text-malta">Pregunta {i + 1} de 3</legend>
-            <p class="display mt-2 text-3xl sm:text-4xl">{s.q}</p>
-            <div class="mt-6 flex flex-wrap gap-2.5">
-              {s.o.map(([v, l]) => (
-                <label class="cursor-pointer">
-                  <input type="radio" name={s.k} value={v} class="peer sr-only" />
-                  <span class="block rounded-full bg-algodon px-5 py-3 font-medium transition hover:bg-yema peer-checked:bg-cacao peer-checked:text-azucar peer-focus-visible:outline-2 peer-focus-visible:outline-fresa">{l}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        ))}
-        <div id="quiz-result" hidden>
-          <p class="display text-3xl sm:text-4xl">Andá por una de estas</p>
-          <div id="quiz-cards" class="mt-6 grid gap-4"></div>
-          <button type="button" id="quiz-reset" class="mt-6 text-sm underline underline-offset-4">Empezar de nuevo</button>
-        </div>
-      </form>
-    </div>
-  </section>
-
-  <!-- Cómo encargar -->
-  <section class="container-x grid items-center gap-12 pt-28 lg:grid-cols-2 lg:gap-20" aria-labelledby="h-of">
-    <div class="relative aspect-[4/5] overflow-hidden rounded-[32px]" data-reveal="clip">
-      <img src={photo('manos', 1600)} srcset={srcset('manos')} sizes="(min-width:1024px) 50vw, 100vw" alt="Manos bañando una dona en glaseado rosado" loading="lazy" class="h-full w-full object-cover" />
-    </div>
-    <div>
-      <h2 id="h-of" data-reveal class="display text-5xl leading-none sm:text-7xl">Encargar toma un café</h2>
-      <ol class="mt-10 space-y-8">
-        {[
-          ['Escogés', 'Armás la caja con lo que se te antoja del menú o de la temporada.'],
-          ['Ponés la fecha', 'Decís para cuándo lo necesitás y si lleva algún mensaje.'],
-          ['Se abre WhatsApp', 'El pedido ya va escrito. Spongy te confirma precio, fecha y retiro.'],
-        ].map(([t, d], i) => (
-          <li data-reveal style={`--d:${i * 100}ms`} class="grid grid-cols-[auto_1fr] items-start gap-5">
-            <span class="display grid h-14 w-14 place-items-center rounded-full bg-yema text-2xl" aria-hidden="true">{i + 1}</span>
-            <div><h3 class="display text-2xl">{t}</h3><p class="mt-1 text-lg leading-relaxed text-cacao/75">{d}</p></div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
-
-  <!-- Carrusel -->
-  <section class="pt-28" aria-labelledby="h-new">
-    <div class="container-x flex items-end justify-between gap-4">
-      <h2 id="h-new" data-reveal class="display text-5xl leading-none sm:text-7xl">Más para la caja</h2>
-      <div class="hidden gap-2 sm:flex">
-        <button class="grid h-12 w-12 place-items-center rounded-full bg-algodon transition hover:bg-cacao hover:text-azucar" data-scroll="-1" aria-label="Anteriores"><span class="rotate-180"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-        <button class="grid h-12 w-12 place-items-center rounded-full bg-algodon transition hover:bg-cacao hover:text-azucar" data-scroll="1" aria-label="Siguientes"><svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      </div>
-    </div>
-    <div id="rail" class="mt-12 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto scroll-smooth px-5 pb-4 [scrollbar-width:none] sm:scroll-px-8 sm:px-8 lg:scroll-px-12 lg:gap-6 lg:px-12">
-      {rail.map((p) => <div class="w-[72%] shrink-0 snap-start sm:w-[42%] lg:w-[23%]"><ProductCard product={p} vt /></div>)}
-    </div>
-  </section>
-
-  <!-- Redes -->
-  <section class="container-x pt-28" aria-labelledby="h-rev">
-    <h2 id="h-rev" data-reveal class="display text-5xl leading-none sm:text-7xl">Lo recién salido, en redes</h2>
-    <div class="mt-12 grid gap-4 md:grid-cols-3">
-      {store.social.map((r, i) => (
-        <a href={r.href} target="_blank" rel="noopener" data-reveal style={`--d:${i * 110}ms`} class={`group flex min-h-[220px] flex-col justify-between rounded-[32px] p-8 ${['bg-algodon', 'bg-[#9cd3f2]', 'bg-[#a9e3cf]'][i]}`}>
-          <Icon name={r.icon} class="h-10 w-10 transition duration-500 group-hover:-rotate-12 group-hover:scale-110" />
-          <span><span class="display block text-3xl">{r.handle}</span><span class="mt-1 block">Ver en {r.name}</span></span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- Queque + preguntas -->
-  <section class="container-x grid gap-16 pt-28 lg:grid-cols-2" aria-label="Queque a tu gusto y preguntas frecuentes">
-    <div data-reveal="clip" class="relative flex min-h-[620px] flex-col justify-end overflow-hidden rounded-[32px]">
-      <img src={photo('macro-queque')} alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover object-top" />
-      <div class="relative m-3 rounded-[24px] bg-azucar p-7">
-        <h2 class="display text-4xl leading-none">Armá tu queque</h2>
-        <p class="mt-3 max-w-md text-cacao/80">Escogé sabor, cobertura y mensaje, y mirá cómo va quedando antes de pedirlo.</p>
-        <a href={u('/queques/')} class="btn-solid mt-6">Diseñar un queque</a>
-      </div>
-    </div>
-    <div>
-      <h2 data-reveal class="display text-5xl leading-none">Antes de encargar</h2>
-      <div class="mt-8 divide-y divide-nube border-y border-nube">
-        {faqs.slice(0, 5).map((f) => (
-          <details class="group py-5">
-            <summary class="flex cursor-pointer items-center justify-between gap-6 text-lg font-semibold">{f.q}<span class="plus text-3xl font-light leading-none transition duration-500">+</span></summary>
-            <p class="mt-3 leading-relaxed text-cacao/75">{f.a}</p>
-          </details>
-        ))}
-      </div>
-      <a href={u('/preguntas-frecuentes/')} class="link-u mt-6 inline-block font-semibold">Ver todas las preguntas</a>
-    </div>
-  </section>
-
-  <script>
-    import { fmt, thumb } from '../scripts/cart';
-    document.addEventListener('astro:page-load', () => {
-      const donut = document.getElementById('donut');
-      donut?.addEventListener('click', () => { const s = donut.querySelector<HTMLElement>('[data-squish]')!; s.classList.remove('squish'); void s.offsetWidth; s.classList.add('squish'); });
-
-      const sec = document.getElementById('temporadas');
-      const tabs = [...document.querySelectorAll<HTMLButtonElement>('.season-tab')];
-      const pick = (t: HTMLButtonElement, focus = false) => {
-        tabs.forEach((o) => {
-          const on = o === t;
-          o.setAttribute('aria-selected', String(on)); o.tabIndex = on ? 0 : -1;
-          document.getElementById(o.getAttribute('aria-controls')!)!.classList.toggle('on', on);
-        });
-        sec!.style.setProperty('--bg', t.dataset.bg!); sec!.style.setProperty('--ink', t.dataset.ink!);
-        const row = t.parentElement!; row.scrollTo({ left: t.offsetLeft - row.offsetLeft - 40, behavior: 'smooth' });
-        if (focus) t.focus({ preventScroll: true });
-      };
-      tabs.forEach((t, i) => {
-        t.addEventListener('click', () => pick(t));
-        t.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length], true); } });
-      });
-
-      const rail = document.getElementById('rail');
-      document.querySelectorAll<HTMLElement>('[data-scroll]').forEach((b) => b.addEventListener('click', () => rail?.scrollBy({ left: Number(b.dataset.scroll) * rail.clientWidth * 0.8 })));
-      const form = document.getElementById('quiz') as HTMLFormElement | null;
-      if (!form) return;
-      const items = JSON.parse(form.dataset.items!);
-      const steps = [...form.querySelectorAll<HTMLFieldSetElement>('.quiz-step')];
-      const base = document.body.dataset.base || '';
-      const show = (i: number) => steps.forEach((s, j) => (s.hidden = j !== i));
-      form.addEventListener('change', (e) => {
-        const fs = (e.target as HTMLElement).closest<HTMLFieldSetElement>('.quiz-step')!;
-        const i = Number(fs.dataset.step);
-        setTimeout(() => {
-          if (i < steps.length - 1) return show(i + 1);
-          const fd = new FormData(form);
-          const g = fd.get('g'), m = fd.get('m'), f = fd.get('f');
-          const score = (p: any) => (p.kind === m ? 4 : 0) + (p.taste === f ? 3 : 0) + (p.ideal.includes(g) ? 1.5 : 0);
-          const best = [...items].sort((a, b) => score(b) - score(a)).slice(0, 2);
-          document.getElementById('quiz-cards')!.innerHTML = best.map((p: any) => `
-            <a href="${base}/producto/${p.slug}/" class="group flex items-center gap-4 rounded-3xl bg-algodon p-3 transition hover:bg-yema">
-              <img src="${thumb(p.img)}" alt="" class="h-28 w-[88px] shrink-0 rounded-2xl object-cover">
-              <span><span class="block font-display text-2xl leading-none">${p.name}</span><span class="mt-2 block text-sm">Desde ${fmt(p.price)} (ejemplo)</span></span>
-            </a>`).join('');
-          steps.forEach((s) => (s.hidden = true));
-          document.getElementById('quiz-result')!.hidden = false;
-        }, 280);
-      });
-      document.getElementById('quiz-reset')!.addEventListener('click', () => { form.reset(); document.getElementById('quiz-result')!.hidden = true; show(0); });
-    });
-  </script>
-</Base>
+    </section>
+  </main>
+  <footer class="border-t border-black/15"><p class="legal mx-auto max-w-[1440px] px-5 py-7 text-[14px] sm:px-8 lg:px-12">Las marcas de esta página son ficticias. Productos, precios y fotos son de ejemplo.</p></footer>
+</Portada>
+<style>
+  .panel { transition: flex-grow .8s var(--ease-silk); animation: sube 1.1s var(--ease-silk) both calc(var(--i) * 110ms); }
+  @keyframes sube { from { transform: translateY(60px); opacity: 0; } }
+  .plato { width: 74vw; right: -30vw; top: 50%; translate: 0 -50%; }
+  .plato img { transition: transform 1.4s var(--ease-silk); }
+  .panel:hover .plato img, .panel:focus-visible .plato img { transform: rotate(35deg) scale(1.04); }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .plato { width: 56vw; right: -12vw; } }
+  @media (min-width: 64rem) {
+    .plato { width: max(42vw, 66svh); left: 50%; right: auto; top: auto; bottom: 0; translate: -50% 47%; }
+    .panel:hover, .panel:focus-visible { flex-grow: 1.35; }
+  }
+</style>

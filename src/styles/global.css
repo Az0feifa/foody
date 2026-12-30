@@ -1,5 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource/bagel-fat-one";
+@import "@fontsource/shrikhand";
+@import "@fontsource/bowlby-one";
 @import "@fontsource-variable/figtree";
 
 @theme {
@@ -12,6 +14,8 @@
   --color-yema: #ffc42e;
   --color-malta: #865a67;
   --color-nube: #f5cfdb;
+  --color-menta: #a9e3cf;
+  --color-cielo: #9cd3f2;
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-masa: cubic-bezier(0.34, 1.7, 0.5, 1);
 }
@@ -65,7 +69,9 @@ body { @apply bg-azucar text-cacao font-sans antialiased; font-feature-settings:
 .season-tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
 
 /* Queque a la medida */
-#cake * { transition: fill .5s ease; }
+.dibujo * { transition: fill .5s ease; }
+.dibujo [data-ver] { transform-box: fill-box; transform-origin: center; transition: opacity .35s ease, transform .55s var(--ease-masa); }
+.dibujo .fuera { opacity: 0; transform: scale(.7); }
 .hero-img { transform: scale(1.12); animation: settle 2.6s var(--ease-silk) forwards; }
 @keyframes settle { to { transform: scale(1.02); } }
 .fade-late { opacity: 0; animation: fadein 1.2s var(--ease-silk) forwards; animation-delay: 900ms; }
@@ -103,7 +109,7 @@ body { @apply bg-azucar text-cacao font-sans antialiased; font-feature-settings:
 .has-mega:hover .mega, .has-mega:focus-within .mega { opacity: 1; visibility: visible; transform: none; }
 
 dialog.qv { margin: auto; border: 0; padding: 0; background: transparent; max-width: min(980px, 94vw); width: 100%; }
-dialog.qv::backdrop { background: rgb(59 20 32 / .55); backdrop-filter: blur(4px); }
+dialog.qv::backdrop { background: color-mix(in srgb, var(--color-cacao) 55%, transparent); backdrop-filter: blur(4px); }
 dialog.qv[open] .qv-inner { animation: qvin .6s var(--ease-silk); }
 @keyframes qvin { from { opacity: 0; transform: translateY(24px) scale(.98); } }
 
@@ -129,3 +135,12 @@ body:has(#nl-badge-frame) .cart-foot { padding-bottom: 4.5rem; }
 body:has(#nl-badge-frame) .legal { padding-bottom: 4.5rem; }
 body:has(#nl-badge-frame) .buy-bar { padding-bottom: 4rem; }
 @media (max-width: 63.99rem) { body:has(#nl-badge-frame) .hero-body { padding-bottom: 4.75rem; } }
+
+/* Barra de muestra: solo en las marcas ficticias y nunca en el enlace para el cliente. */
+html { --barra: 0px; }
+html[data-barra]:not([data-cliente]) { --barra: 52px; }
+html[data-cliente] .barra-demo { display: none; }
+
+/* Paquetes: cada bloque dice desde cuál aparece. */
+html[data-plan="basica"] [data-desde], html[data-plan="pedidos"] [data-desde="completa"], html:not([data-plan="basica"]) [data-solo="basica"] { display: none !important; }
+@media (min-width: 64rem) { html:not([data-plan="completa"]) .par { grid-template-columns: 1fr; } }

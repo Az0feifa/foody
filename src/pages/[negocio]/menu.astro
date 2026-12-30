@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Icon from '../../components/Icon.astro';
+import { rutas, photo, srcset } from '../../negocios';
+export const getStaticPaths = rutas;
+const { n } = Astro.props;
+const { products } = n;
+const ideales = n.quiz.pasos[0].o.map(([v, l]) => ({ v, l }));
+const precios = products.map((p) => Math.min(...p.options.map((o) => o.price)));
+const paso = Math.max(...precios) > 10000 ? 1000 : 500;
+const tope = Math.ceil(Math.max(...precios) / paso) * paso;
+const piso = Math.ceil(Math.min(...precios) / paso) * paso;
+const uniq = (a: string[]) => [...new Set(a)];
+const groups = [
+  { key: 'kind', title: 'Qué es', opts: uniq(products.map((p) => p.kind)).map((v) => ({ v, l: v })) },
+  { key: 'taste', title: 'A qué sabe', opts: uniq(products.map((p) => p.taste)).map((v) => ({ v, l: v })) },
+  { key: 'ideal', title: 'Para qué', opts: ideales },
+];
+---
+<Base n={n} pagina="menu" title="Menú" description={`Menú de muestra de ${n.name}. ${n.tagline}.`} breadcrumbs={[{ name: 'Menú', href: '/menu/' }]}>
+  <section class="relative h-[46vh] min-h-[360px] overflow-hidden bg-yema">
+    <img src={photo(n.portada, 1600)} srcset={srcset(n.portada)} sizes="100vw" alt="" class="absolute inset-x-0 -top-[20%] h-[140%] w-full object-cover" data-parallax="0.2" />
+    <div class="container-x relative flex h-full flex-col justify-end pb-8">
+      <div class="self-start rounded-[28px] bg-azucar p-6 sm:p-8">
+        <h1 class="display text-5xl leading-none sm:text-7xl">{n.textos.menuH1}</h1>
+        <p class="mt-3 max-w-md text-cacao/80">{n.textos.menuP}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-x mt-10 lg:grid lg:grid-cols-[230px_1fr] lg:gap-10">
+    <aside id="filters" class="hidden lg:block" aria-label="Filtros">
+      <form id="filter-form" class="space-y-6 lg:sticky lg:top-[calc(8rem+var(--barra))]" onsubmit="return false">
+        <div>
+          <label for="q" class="font-semibold">Buscar</label>
+          <input id="q" name="q" type="search" placeholder={n.textos.buscar} class="field mt-2" />
+        </div>
+        {groups.map((g) => (
+          <fieldset>
+            <legend class="font-semibold">{g.title}</legend>
+            <div class="mt-2 space-y-2">
+              {g.opts.map((o) => (
+                <label class="flex items-center gap-2.5 text-[15px]"><input type="checkbox" name={g.key} value={o.v} class="h-5 w-5 accent-fresa" />{o.l}</label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <div>
+          <label for="max" class="font-semibold">Precio desde, hasta <span id="max-out"></span></label>
+          <input id="max" name="max" type="range" min={piso} max={tope} step={paso} value={tope} class="mt-2 w-full accent-fresa" />
+        </div>
+        <button type="reset" class="text-sm underline underline-offset-4">Limpiar filtros</button>
+      </form>
+    </aside>
+
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-nube pb-4">
+        <button id="toggle-filters" class="btn-line !py-2 lg:hidden" aria-controls="filters" aria-expanded="false"><Icon name="filter" class="h-4 w-4" />Filtros</button>
+        <p class="text-sm text-malta" aria-live="polite"><span id="count">{products.length}</span> opciones</p>
+        <label class="flex items-center gap-2 text-sm">Ordenar
+          <select id="sort" class="field !w-auto !py-1.5">
+            <option value="menu">Como en el menú</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="az">Nombre A–Z</option>
+          </select>
+        </label>
+      </div>
+      <div id="grid" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-3 lg:gap-x-6">
+        {products.map((p) => <ProductCard n={n} product={p} vt />)}
+      </div>
+      <p id="empty" class="hidden py-16 text-center text-malta">Nada con esos filtros. Quitá alguno y vuelve a aparecer el menú.</p>
+    </div>
+  </section>
+
+  <script>
+
+    document.addEventListener('astro:page-load', () => {
+    if (!document.getElementById('filter-form')) return;
+    const form = document.getElementById('filter-form') as HTMLFormElement;
+    const grid = document.getElementById('grid')!;
+    const cards = [...grid.querySelectorAll<HTMLElement>('[data-product]')];
+    const order = new Map(cards.map((c, i) => [c, i]));
+    const fmt = (n: number) => '₡' + new Intl.NumberFormat('es-CR').format(n).replace(/\u00a0/g, ' ');
+    const params = new URLSearchParams(location.search);
+    const tipo = params.get('tipo'); if (tipo) form.querySelectorAll<HTMLInputElement>('input[name=kind]').forEach((i) => (i.checked = i.value === tipo));
+    const q0 = params.get('q'); if (q0) (form.q as HTMLInputElement).value = q0;
+    const apply = () => {
+      const fd = new FormData(form);
+      const sel = (k: string) => fd.getAll(k) as string[];
+      const q = String(fd.get('q') || '').toLowerCase().trim();
+      const max = Number(fd.get('max'));
+      document.getElementById('max-out')!.textContent = fmt(max);
+      let n = 0;
+      for (const c of cards) {
+        const d = c.dataset;
+        const ok = (!q || d.name!.includes(q))
+          && (!sel('kind').length || sel('kind').includes(d.kind!))
+          && (!sel('taste').length || sel('taste').includes(d.taste!))
+          && (!sel('ideal').length || sel('ideal').some((v) => d.ideal!.split(' ').includes(v)))
+          && Number(d.price) <= max;
+        c.hidden = !ok; if (ok) n++;
+      }
+      document.getElementById('count')!.textContent = String(n);
+      document.getElementById('empty')!.classList.toggle('hidden', n > 0);
+    };
+    const sort = () => {
+      const v = (document.getElementById('sort') as HTMLSelectElement).value;
+      const s = [...cards].sort((a, b) => {
+        if (v === 'asc') return +a.dataset.price! - +b.dataset.price!;
+        if (v === 'desc') return +b.dataset.price! - +a.dataset.price!;
+        if (v === 'az') return a.dataset.name!.localeCompare(b.dataset.name!);
+        return order.get(a)! - order.get(b)!;
+      });
+      s.forEach((c) => grid.appendChild(c));
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('reset', () => setTimeout(apply));
+    document.getElementById('sort')!.addEventListener('change', sort);
+    const tf = document.getElementById('toggle-filters')!;
+    tf.addEventListener('click', () => { const f = document.getElementById('filters')!; f.classList.toggle('hidden'); tf.setAttribute('aria-expanded', String(!f.classList.contains('hidden'))); f.classList.add('mb-8'); });
+    apply();
+    if (location.hash === '#q') (form.q as HTMLInputElement).focus({ preventScroll: true });
+      });
+  </script>
+</Base>

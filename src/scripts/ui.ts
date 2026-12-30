@@ -4,7 +4,7 @@ const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').match
 const base = () => document.body.dataset.base || '';
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 
-function toast(msg: string) {
+export function toast(msg: string) {
   const t = $('#toast'); if (!t) return;
   t.textContent = msg;
   t.classList.remove('opacity-0', 'translate-y-4');
@@ -36,7 +36,7 @@ function renderCart() {
   const list = $('[data-cart-items]', d)!;
   list.innerHTML = c.length
     ? c.map((i) => itemRow(i, base())).join('')
-    : `<li class="py-16 text-center"><p class="font-display text-2xl">La caja está vacía</p><p class="mt-2 text-sm text-malta">Empieza por una dona. Siempre funciona.</p><a href="${base()}/menu/" class="btn-line mt-6">Ver el menú</a></li>`;
+    : `<li class="py-16 text-center"><p class="font-display text-2xl">${list.dataset.vacio}</p><p class="mt-2 text-sm text-malta">${list.dataset.vacioP}</p><a href="${base()}/menu/" class="btn-line mt-6">Ver el menú</a></li>`;
   $('[data-cart-subtotal]', d)!.textContent = fmt(subtotal(c));
   $('[data-cart-footer]', d)!.classList.toggle('hidden', !c.length);
 }
@@ -69,7 +69,7 @@ function quickView(data: any) {
 }
 
 function once() {
-  if ((window as any).__spongy) return; (window as any).__spongy = true;
+  if ((window as any).__foody) return; (window as any).__foody = true;
   document.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     const q = t.closest<HTMLElement>('[data-qty]');

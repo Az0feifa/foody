@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { RAIZ, rutas, photo, srcset, waLink } from '../../negocios';
+export const getStaticPaths = rutas;
+const { n } = Astro.props;
+const base = `${RAIZ}/${n.slug}`;
+const colores = ['bg-yema', 'bg-algodon', 'bg-menta', 'bg-cielo'];
+---
+<Base n={n} pagina="como-encargar" desde="pedidos" title="Cómo pedir" description={`Cómo hacer un pedido a ${n.name} por WhatsApp desde el menú en línea.`} breadcrumbs={[{ name: 'Cómo pedir', href: '/como-encargar/' }]}>
+  <section class="container-x grid gap-12 pt-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16">
+    <div class="lg:sticky lg:top-[calc(8rem+var(--barra))] lg:self-start">
+      <h1 class="display text-5xl leading-none sm:text-7xl">{n.textos.comoH1}</h1>
+      <div class="mt-8 aspect-[4/5] max-h-[60vh] w-full overflow-hidden rounded-[32px]"><img src={photo(n.proceso.img, 1600)} srcset={srcset(n.proceso.img)} sizes="(min-width:1024px) 45vw, 100vw" alt={n.proceso.alt} class="h-full w-full object-cover" /></div>
+    </div>
+    <div>
+      <ol class="space-y-4">
+        {n.proceso.largo.map(([t, d], i) => (
+          <li data-reveal class={`grid grid-cols-[auto_1fr] gap-6 rounded-[32px] p-7 sm:p-10 ${colores[i]}`}><span class="display text-6xl leading-none" aria-hidden="true">{i + 1}</span><div><h2 class="display text-3xl leading-none">{t}</h2><p class="mt-3 text-lg leading-relaxed text-cacao/85">{d}</p></div></li>
+        ))}
+      </ol>
+      <div class="mt-8 flex flex-wrap gap-3"><a href={`${base}/menu/`} class="btn-solid">Ver el menú</a><a href={waLink(n)} target="_blank" rel="noopener" class="btn-line">Escribir directo</a></div>
+    </div>
+  </section>
+</Base>

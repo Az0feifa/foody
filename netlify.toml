@@ -9,3 +9,44 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Direcciones de cuando el sitio era solo de Spongy.
+[[redirects]]
+  from = "/menu/*"
+  to = "/spongy/menu/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/producto/*"
+  to = "/spongy/producto/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/temporadas/*"
+  to = "/spongy/especiales/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/queques/*"
+  to = "/spongy/armar/"
+  status = 301
+
+[[redirects]]
+  from = "/encargar/*"
+  to = "/spongy/encargar/"
+  status = 301
+
+[[redirects]]
+  from = "/como-encargar/*"
+  to = "/spongy/como-encargar/"
+  status = 301
+
+[[redirects]]
+  from = "/preguntas-frecuentes/*"
+  to = "/spongy/preguntas-frecuentes/"
+  status = 301
+
+[[redirects]]
+  from = "/contacto/*"
+  to = "/spongy/contacto/"
+  status = 301

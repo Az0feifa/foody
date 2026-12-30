@@ -1,0 +1,43 @@
+---
+// Queque cilíndrico con una tajada fuera: C = centro, A y B = bordes del corte
+const C = [260, 190], A = [196, 239.2], B = [446, 207.9], H = 190;
+const face = (p: number[], a: number, b: number) => `${C[0]},${C[1] + a} ${p[0]},${p[1] + a} ${p[0]},${p[1] + b} ${C[0]},${C[1] + b}`;
+const bands = [[14, 62], [74, 122], [134, 190]];
+const colors = ['#d9246a', '#ffc42e', '#2f9e83', '#3b1420', '#2260da', '#ffffff'];
+const sprinkles = Array.from({ length: 46 }, (_, i) => {
+  const a = (i * 137.5 * Math.PI) / 180, r = Math.sqrt((i + 1) / 47) * 0.93;
+  return { x: 260 + Math.cos(a) * r * 190, y: 190 + Math.sin(a) * r * 48, r: (i * 47) % 180, c: colors[i % 6], deg: ((Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI + 360) % 360 };
+}).filter((s) => !(s.deg > 5 && s.deg < 122));
+---
+          <svg id="dibujo" class="dibujo block w-full" viewBox="0 0 520 560" role="img" aria-label="Vista previa del queque">
+            <ellipse cx="270" cy="528" rx="190" ry="20" fill="#e2a100" opacity=".55" />
+            <path d="M225 440h70l22 82q-57 18-114 0Z" fill="#f3e9ec" />
+            <ellipse cx="260" cy="428" rx="236" ry="52" fill="#e3cfd6" />
+            <ellipse cx="260" cy="418" rx="236" ry="52" fill="#fff" />
+            <g data-escala="size" style="transform-origin:260px 420px;transition:transform .7s var(--ease-masa)">
+              <ellipse cx="260" cy={190 + H} rx="198" ry="52" fill="#3b1420" opacity=".12" />
+              <!-- cobertura lateral -->
+              <path data-fill="cover" d={`M62 190V${190 + H}A198 52 0 0 0 ${A[0]} ${A[1] + H}V${A[1]}A198 52 0 0 1 62 190Z`} />
+              <path data-fill="cover" d={`M${B[0]} ${B[1]}V${B[1] + H}A198 52 0 0 0 458 ${190 + H}V190A198 52 0 0 1 ${B[0]} ${B[1]}Z`} />
+              <path d={`M62 190V${190 + H}A198 52 0 0 0 96 409V219Z`} fill="#3b1420" opacity=".07" />
+              <!-- caras del corte -->
+              <polygon points={face(A, 0, H)} fill="#fff4e4" />
+              <polygon points={face(B, 0, H)} fill="#fff9ef" />
+              {bands.map(([a, b]) => <><polygon data-fill="flavor" points={face(A, a, b)} /><polygon data-fill="flavor" points={face(B, a, b)} /></>)}
+              <polygon points={face(A, 0, H)} fill="#3b1420" opacity=".16" />
+              <!-- tapa -->
+              <path data-fill="cover" d={`M260 190L${A[0]} ${A[1]}A198 52 0 1 1 ${B[0]} ${B[1]}Z`} />
+              <path d={`M260 190L${A[0]} ${A[1]}A198 52 0 1 1 ${B[0]} ${B[1]}Z`} fill="#fff" opacity=".28" />
+              <!-- chorreado -->
+              <path d={`M62 188q4 44 16 44t14-14q6 52 18 52t15-38q7 22 17 22t14-14q8 40 20 40t20-44V${A[1]}A198 52 0 0 1 62 188Z`} fill="#d9246a" />
+              <g data-ver="top:chispas">{sprinkles.map((s) => <rect x={s.x - 7} y={s.y - 2.5} width="14" height="5" rx="2.5" fill={s.c} transform={`rotate(${s.r} ${s.x} ${s.y})`} />)}</g>
+              <g data-ver="top:fresas">
+                {[[110, 178], [165, 158], [235, 150], [305, 152], [370, 164], [150, 204], [215, 186]].map(([x, y]) => <g transform={`translate(${x} ${y})`}><path d="M0-40c18-3 27 9 23 23C19 0 8 10 0 14-8 10-19 0-23-17c-4-14 5-26 23-23Z" fill="#e0243c" /><path d="M0-36l-16-5 8-6-2-8 10 6 10-6-2 8 8 6Z" fill="#3f9b55" /><g fill="#ffd97a"><circle cx="-9" cy="-20" r="1.800" /><circle cx="6" cy="-22" r="1.800" /><circle cx="-2" cy="-8" r="1.800" /><circle cx="11" cy="-10" r="1.800" /></g></g>)}
+              </g>
+              <g data-ver="top:candelas">
+                {[[130, 188], [180, 166], [240, 160], [305, 164], [362, 178]].map(([x, y], i) => <g><rect x={x - 5} y={y - 74} width="10" height="74" rx="4" fill={['#2260da', '#d9246a', '#2f9e83', '#d9246a', '#2260da'][i]} /><path d={`M${x} ${y - 108}c12 14 10 28 0 30-10-2-12-16 0-30Z`} fill="#ff7a1f" /><path d={`M${x} ${y - 96}c6 8 5 16 0 17-5-1-6-9 0-17Z`} fill="#fff1b8" /></g>)}
+              </g>
+              <!-- rótulo -->
+              <g id="flag" style="display:none"><rect x="256" y="60" width="8" height="128" rx="3" fill="#c9a07a" /><rect x="110" y="30" width="300" height="62" rx="31" fill="#3b1420" /><text id="flag-t" x="260" y="71" text-anchor="middle" fill="#fff9fb" style="font-family:var(--font-display)" font-size="28"></text></g>
+            </g>
+          </svg>

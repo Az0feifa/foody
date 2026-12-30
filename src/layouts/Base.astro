@@ -2,27 +2,34 @@
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
-import { store, waLink, products, seasons, photo } from '../data/store';
+import Barra from '../components/Barra.astro';
+import Paquete from '../components/Paquete.astro';
+import { RAIZ, waLink, photo, type Negocio, type Paquete as Plan } from '../negocios';
 
 interface Props {
+  n: Negocio;
+  /** Página equivalente en los otros negocios, para el selector. */
+  pagina?: string;
+  /** Paquete mínimo que incluye esta página. */
+  desde?: Plan;
   title?: string;
   description?: string;
   jsonld?: Record<string, unknown> | Record<string, unknown>[];
   breadcrumbs?: { name: string; href: string }[];
   hero?: boolean;
 }
-const { title, description = store.description, jsonld, breadcrumbs, hero = false } = Astro.props;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { n, pagina = '', desde = 'basica', title, description = n.description, jsonld, breadcrumbs, hero = false } = Astro.props;
+const { products, seasons } = n;
+const base = `${RAIZ}/${n.slug}`;
 const u = (p: string) => `${base}${p}`;
-const fullTitle = title ? `${title} | ${store.name}` : `${store.name} · ${store.tagline}`;
+const fullTitle = title ? `${title} | ${n.name}` : `${n.name} · ${n.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(`${base}/og.jpg`, Astro.site).href;
+const ogImage = new URL(`${RAIZ}/${n.demo ? 'og-foody' : 'og'}.jpg`, Astro.site).href;
 
 const home = new URL(`${base}/`, Astro.site).href;
-const siteLd = [
-  { '@context': 'https://schema.org', '@type': 'Bakery', name: store.name, url: home, telephone: store.phoneDisplay, sameAs: store.social.map((s) => s.href),
-    address: { '@type': 'PostalAddress', streetAddress: 'Coopevigua 2', addressLocality: 'Guápiles', addressRegion: 'Limón', addressCountry: 'CR' } },
-  { '@context': 'https://schema.org', '@type': 'WebSite', name: store.name, url: home, inLanguage: 'es-CR' },
+const siteLd = n.demo ? [] : [
+  { '@context': 'https://schema.org', '@type': n.tipoLd, name: n.name, url: home, telephone: n.phoneDisplay, sameAs: n.social.map((s) => s.href), address: { '@type': 'PostalAddress', ...n.direccionLd } },
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: n.name, url: home, inLanguage: 'es-CR' },
 ];
 const crumbLd = breadcrumbs && {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
@@ -30,30 +37,35 @@ const crumbLd = breadcrumbs && {
 };
 const allLd = [...siteLd, ...(crumbLd ? [crumbLd] : []), ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])];
 
-const kinds = ['Donas', 'Berlinas', 'Queques'] as const;
+const e = n.especiales;
+const kinds = n.tipos.map((t) => t.k).filter((k) => k !== 'Combos');
 const byKind = (k: string) => products.filter((p) => p.kind === k);
-const nav = [
-  { name: 'Temporadas', href: '/temporadas/' },
-  { name: 'Queque a tu gusto', href: '/queques/' },
-  { name: 'Cómo encargar', href: '/como-encargar/' },
+const foto = seasons.find((s) => s.slug === e.foto)!;
+const nav: { name: string; href: string; desde?: Plan }[] = [
+  { name: e.nav, href: '/especiales/', desde: 'completa' },
+  { name: n.armador.nav, href: '/armar/', desde: 'completa' },
+  { name: 'Cómo pedir', href: '/como-encargar/', desde: 'pedidos' },
 ];
+const estilo = Object.entries(n.tema).map(([k, v]) => `${k}:${v}`).join(';');
+const largo = n.name.length > 8;
 ---
 <!doctype html>
-<html lang="es-CR">
+<html lang="es-CR" data-negocio={n.slug} data-barra={n.demo ? "" : undefined} data-plan="completa" data-pide={desde} data-inicio={`${base}/`} style={estilo || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Paquete />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <!-- Demo: no indexar una muestra. En el sitio real se quita esta línea. -->
     <meta name="robots" content="noindex, follow" />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
-    <link rel="sitemap" href={u('/sitemap-index.xml')} />
-    <meta name="theme-color" content="#ffc42e" />
+    <link rel="icon" href={`${RAIZ}/favicon.svg`} type="image/svg+xml" />
+    <link rel="sitemap" href={`${RAIZ}/sitemap-index.xml`} />
+    <meta name="theme-color" content={n.tema['--color-yema'] ?? '#ffc42e'} />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CR" />
-    <meta property="og:site_name" content={store.name} />
+    <meta property="og:site_name" content={n.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
@@ -62,15 +74,14 @@ const nav = [
     {allLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <ClientRouter />
   </head>
-  <body class="min-h-screen" data-base={base}>
+  <body class="min-h-screen" data-base={base} data-raiz={RAIZ} data-negocio={n.slug} data-nombre={n.name} data-wa={n.phone}>
+    {n.demo && <Barra n={n} pagina={pagina} />}
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-full focus:bg-azucar focus:px-4 focus:py-2">Saltar al contenido</a>
 
-    <header id="site-header" data-solid={hero ? 'false' : 'true'} class="group/h fixed inset-x-0 top-0 z-40 transition-colors duration-500 data-[solid=true]:bg-azucar/95 data-[solid=true]:shadow-[0_1px_0_var(--color-nube)] data-[solid=true]:backdrop-blur data-[solid=false]:text-cacao">
+    <header id="site-header" data-solid={hero ? 'false' : 'true'} class="group/h fixed inset-x-0 top-[var(--barra)] z-40 transition-colors duration-500 data-[solid=true]:bg-azucar/95 data-[solid=true]:shadow-[0_1px_0_var(--color-nube)] data-[solid=true]:backdrop-blur data-[solid=false]:text-cacao">
       <div class="bg-cacao text-[13px] text-azucar">
         <div data-announce class="container-x relative grid h-9 place-items-center overflow-hidden text-center">
-          <p class="col-start-1 row-start-1 transition duration-500">Sitio de muestra: productos, fotos y precios son de ejemplo</p>
-          <p class="col-start-1 row-start-1 -translate-y-2 opacity-0 transition duration-500" aria-hidden="true">Donas, berlinas y queques por encargo en Guápiles</p>
-          <p class="col-start-1 row-start-1 -translate-y-2 opacity-0 transition duration-500" aria-hidden="true">Se pide por WhatsApp al 8577-5234</p>
+          {n.anuncios.map((t, i) => <p class:list={['col-start-1 row-start-1 transition duration-500', i > 0 && '-translate-y-2 opacity-0']} aria-hidden={i > 0 ? 'true' : undefined}>{t}</p>)}
         </div>
       </div>
       <div class="container-x grid h-[72px] grid-cols-[1fr_auto_1fr] items-center">
@@ -80,7 +91,7 @@ const nav = [
             <li class="has-mega">
               <a href={u('/menu/')} class="link-u py-6">Menú</a>
               <div class="mega absolute inset-x-0 top-full border-t border-nube bg-azucar text-cacao shadow-[0_30px_60px_-30px_rgb(35_26_21/.35)]">
-                <div class="container-x grid grid-cols-[repeat(4,1fr)_1.5fr] gap-10 py-10">
+                <div class="container-x flex gap-10 py-10 [&>*]:flex-1">
                   {kinds.map((k) => (
                     <div>
                       <a href={u(`/menu/?tipo=${k}`)} class="display text-2xl">{k}</a>
@@ -89,14 +100,14 @@ const nav = [
                       </ul>
                     </div>
                   ))}
-                  <div>
-                    <a href={u('/temporadas/')} class="display text-2xl">Combos</a>
+                  <div data-desde="completa">
+                    <a href={u('/especiales/')} class="display text-2xl">{e.nav}</a>
                     <ul class="mt-4 space-y-2.5 text-[15px] text-malta">
-                      {seasons.map((s) => <li><a class="link-u hover:text-cacao" href={u(`/temporadas/${s.slug}/`)}>{s.title}</a></li>)}
+                      {seasons.map((s) => <li><a class="link-u hover:text-cacao" href={u(`/especiales/${s.slug}/`)}>{s.title}</a></li>)}
                     </ul>
                   </div>
-                  <div class="grid grid-cols-2 gap-4">
-                    {[['Combos navideños', '/temporadas/navidad/', 'navidad-berlinas'], ['Queque a tu gusto', '/queques/', 'queque-vainilla']].map(([t, h, img]) => (
+                  <div data-desde="completa" class="grid min-w-[340px] grid-cols-2 gap-4">
+                    {[[e.fotoTexto, `/especiales/${foto.slug}/`, foto.img], [n.armador.nav, '/armar/', n.armador.img]].map(([t, h, img]) => (
                       <a href={u(h)} class="group/t block">
                         <span class="block aspect-[4/5] overflow-hidden rounded-3xl"><img src={photo(img, 480)} alt="" loading="lazy" class="h-full w-full object-cover transition duration-1000 group-hover/t:scale-105" /></span>
                         <span class="mt-3 block font-semibold">{t}</span>
@@ -106,14 +117,14 @@ const nav = [
                 </div>
               </div>
             </li>
-            {nav.map((n) => <li><a class="link-u" href={u(n.href)}>{n.name}</a></li>)}
+            {nav.map((l) => <li data-desde={l.desde}><a class="link-u" href={u(l.href)}>{l.name}</a></li>)}
           </ul>
         </nav>
-        <a href={u('/')} class="display text-[32px] sm:text-[38px]" aria-label={`${store.name}, inicio`}>Spongy</a>
+        <a href={u('/')} class:list={['display whitespace-nowrap', largo ? 'text-[19px] sm:text-[26px]' : 'text-[32px] sm:text-[38px]']} aria-label={`${n.name}, inicio`}>{n.name}</a>
         <div class="flex items-center gap-1 justify-self-end rounded-full transition-colors duration-500 lg:pl-5 lg:pr-2 lg:group-data-[solid=false]/h:bg-yema">
           <a href={u('/contacto/')} class="link-u mr-4 hidden text-[15px] lg:inline">Contacto</a>
           <a href={u('/menu/#q')} class="p-2" aria-label="Buscar en el menú"><Icon name="search" /></a>
-          <button class="relative p-2" data-open="cart-drawer" aria-label="Abrir tu pedido">
+          <button data-desde="pedidos" class="relative p-2" data-open="cart-drawer" aria-label="Abrir tu pedido">
             <Icon name="bag" />
             <span data-cart-count class="absolute right-0 top-0 hidden h-[18px] min-w-[18px] place-items-center rounded-full bg-fresa px-1 text-[11px] font-medium text-azucar">0</span>
           </button>
@@ -126,60 +137,60 @@ const nav = [
       <div class="scrim absolute inset-0 bg-cacao/50" data-close></div>
       <nav class="panel absolute left-0 top-0 flex h-full w-[88%] max-w-sm flex-col overflow-y-auto bg-azucar">
         <div class="flex items-center justify-between px-6 py-5">
-          <span class="display text-3xl">Spongy</span>
+          <span class="display text-3xl">{n.name}</span>
           <button data-close class="p-2" aria-label="Cerrar menú"><Icon name="close" /></button>
         </div>
         <ul class="px-6 text-[22px]">
-          {[{ name: 'Menú completo', href: '/menu/' }, ...nav, { name: 'Preguntas frecuentes', href: '/preguntas-frecuentes/' }, { name: 'Contacto', href: '/contacto/' }].map((n) => (
-            <li><a class="display flex items-center justify-between border-b border-nube py-4" href={u(n.href)}>{n.name}<Icon name="chevron" class="h-4 w-4 text-malta" /></a></li>
+          {[{ name: 'Menú completo', href: '/menu/' }, ...nav, { name: 'Preguntas frecuentes', href: '/preguntas-frecuentes/' }, { name: 'Contacto', href: '/contacto/' }].map((l) => (
+            <li data-desde={'desde' in l ? l.desde : undefined}><a class="display flex items-center justify-between border-b border-nube py-4" href={u(l.href)}>{l.name}<Icon name="chevron" class="h-4 w-4 text-malta" /></a></li>
           ))}
         </ul>
-        <div class="mt-auto p-6">
-          <a href={u('/temporadas/navidad/')} class="relative block aspect-[16/10] overflow-hidden rounded-3xl">
-            <img src={photo('navidad-donas', 480)} alt="" loading="lazy" class="h-full w-full object-cover" />
-            <span class="display absolute bottom-3 left-4 text-2xl text-azucar">Combos navideños</span>
+        <div class="mt-auto p-6" data-desde="completa">
+          <a href={u(`/especiales/${foto.slug}/`)} class="relative block aspect-[16/10] overflow-hidden rounded-3xl">
+            <img src={photo(foto.img, 480)} alt="" loading="lazy" class="h-full w-full object-cover" />
+            <span class="display absolute bottom-3 left-3 rounded-full bg-azucar px-4 py-1.5 text-xl">{e.fotoTexto}</span>
           </a>
         </div>
       </nav>
     </div>
 
-    <main id="contenido" class={hero ? '' : 'pt-[108px]'}>
+    <main id="contenido" class={hero ? '' : 'pt-[calc(108px+var(--barra))]'}>
       <slot />
     </main>
 
     <footer class="relative mt-28 overflow-hidden bg-cacao text-azucar">
       <div class="container-x grid gap-12 pb-6 pt-20 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
         <div class="max-w-sm">
-          <p class="display text-4xl leading-none">¿Se antojó?</p>
-          <p class="mt-4 leading-relaxed text-azucar/75">Escribinos con la fecha y lo que querés. El chat se abre con el mensaje listo.</p>
-          <a href={waLink()} target="_blank" rel="noopener" class="btn mt-6 bg-yema text-cacao hover:bg-azucar">Escribir por WhatsApp</a>
+          <p class="display text-4xl leading-none">{n.textos.antojo}</p>
+          <p class="mt-4 leading-relaxed text-azucar/75">{n.textos.antojoP}</p>
+          <a href={waLink(n)} target="_blank" rel="noopener" class="btn mt-6 bg-yema text-cacao hover:bg-azucar">Escribir por WhatsApp</a>
           <ul class="mt-8 flex gap-3">
-            {store.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="grid h-11 w-11 place-items-center rounded-full border border-azucar/25 transition hover:bg-azucar hover:text-cacao" aria-label={`${s.name} de Spongy`}><Icon name={s.icon} /></a></li>)}
+            {n.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="grid h-11 w-11 place-items-center rounded-full border border-azucar/25 transition hover:bg-azucar hover:text-cacao" aria-label={`${s.name} de ${n.name}`}><Icon name={s.icon} /></a></li>)}
           </ul>
         </div>
         <div>
           <p class="text-sm text-azucar/60">Menú</p>
           <ul class="mt-4 space-y-3">
-            {[...kinds.map((k) => [k, `/menu/?tipo=${k}`]), ['Combos de temporada', '/temporadas/'], ['Queque a tu gusto', '/queques/']].map(([t, h]) => <li><a class="link-u" href={u(h)}>{t}</a></li>)}
+            {[...kinds.map((k) => [k, `/menu/?tipo=${k}`]), [e.combo, '/especiales/', 'completa'], [n.armador.nav, '/armar/', 'completa']].map(([t, h, d]) => <li data-desde={d}><a class="link-u" href={u(h)}>{t}</a></li>)}
           </ul>
         </div>
         <div>
           <p class="text-sm text-azucar/60">Ayuda</p>
           <ul class="mt-4 space-y-3">
-            {[['Cómo encargar', '/como-encargar/'], ['Preguntas frecuentes', '/preguntas-frecuentes/'], ['Contacto', '/contacto/']].map(([t, h]) => <li><a class="link-u" href={u(h)}>{t}</a></li>)}
+            {[['Cómo pedir', '/como-encargar/', 'pedidos'], ['Preguntas frecuentes', '/preguntas-frecuentes/'], ['Contacto', '/contacto/']].map(([t, h, d]) => <li data-desde={d}><a class="link-u" href={u(h)}>{t}</a></li>)}
           </ul>
         </div>
         <div>
-          <p class="text-sm text-azucar/60">Retiro</p>
+          <p class="text-sm text-azucar/60">Dónde</p>
           <address class="mt-4 space-y-3 not-italic text-azucar/85">
-            <p>{store.place}</p>
-            <p><a class="link-u" href={`tel:+${store.phone}`}>{store.phoneDisplay}</a></p>
+            <p>{n.place}</p>
+            <p>{n.phone ? <a class="link-u" href={`tel:+${n.phone}`}>{n.phoneDisplay}</a> : n.phoneDisplay}</p>
           </address>
         </div>
       </div>
-      <p class="display pointer-events-none select-none text-center text-[26vw] leading-[1.02] pb-[.14em] text-fresa" aria-hidden="true">Spongy</p>
+      <p class="display pointer-events-none select-none whitespace-nowrap text-center leading-[1.02] pb-[.14em] text-fresa" style={`font-size:${Math.min(26, 132 / n.name.length)}vw`} aria-hidden="true">{n.name}</p>
       <div class="relative bg-cacao">
-        <p class="legal container-x py-6 max-sm:pr-24 text-[13px] text-azucar/70">Propuesta de sitio para Spongy. Los productos, sabores, precios y fotos son de ejemplo y se cambian por los reales.</p>
+        <p class="legal container-x py-6 max-sm:pr-24 text-[13px] text-azucar/70">{n.demo ? `${n.name} es una marca ficticia. Los productos, precios y fotos son de ejemplo.` : `Propuesta de sitio para ${n.name}. Los productos, sabores, precios y fotos son de ejemplo y se cambian por los reales.`}</p>
       </div>
     </footer>
 
@@ -191,10 +202,10 @@ const nav = [
           <h2 id="cart-title" class="display text-3xl">Tu pedido</h2>
           <button data-close class="p-2" aria-label="Cerrar tu pedido"><Icon name="close" /></button>
         </div>
-        <ul data-cart-items class="flex-1 divide-y divide-nube overflow-y-auto px-6"></ul>
+        <ul data-cart-items data-vacio={n.textos.vacio} data-vacio-p={n.textos.vacioP} class="flex-1 divide-y divide-nube overflow-y-auto px-6"></ul>
         <div data-cart-footer class="cart-foot hidden border-t border-nube p-6">
           <div class="flex justify-between text-lg"><span>Total de ejemplo</span><span data-cart-subtotal class="font-medium">₡0</span></div>
-          <p class="mt-1 text-[13px] text-malta">Spongy confirma el precio y la fecha por WhatsApp.</p>
+          <p class="mt-1 text-[13px] text-malta">{n.name} confirma el precio y la fecha por WhatsApp.</p>
           <a href={u('/encargar/')} class="btn-solid mt-5 w-full">Poner fecha y enviar</a>
         </div>
       </aside>
@@ -209,9 +220,9 @@ const nav = [
 
     <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 z-[60] -translate-x-1/2 translate-y-4 rounded-full bg-cacao px-5 py-3 text-sm text-azucar opacity-0 shadow-lg transition duration-500" role="status" aria-live="polite"></div>
 
-    <a href={waLink()} target="_blank" rel="noopener" class="wa-float group fixed bottom-5 right-5 z-40 flex items-center gap-0 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(0_0_0/.45)] transition-all duration-500 hover:gap-3 hover:pr-5" aria-label="Escribir a Spongy por WhatsApp">
+    <a href={waLink(n)} target="_blank" rel="noopener" class="wa-float group fixed bottom-5 right-5 z-40 flex items-center gap-0 rounded-full bg-[#25D366] p-3.5 text-white shadow-[0_12px_30px_-8px_rgb(0_0_0/.45)] transition-all duration-500 hover:gap-3 hover:pr-5" aria-label={`Escribir a ${n.name} por WhatsApp`}>
       <svg viewBox="0 0 24 24" class="block h-7 w-7 shrink-0 overflow-visible" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
-      <span class="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-500 group-hover:max-w-[220px]">Encargar por WhatsApp</span>
+      <span class="max-w-0 overflow-hidden whitespace-nowrap text-sm font-medium transition-all duration-500 group-hover:max-w-[220px]">Pedir por WhatsApp</span>
     </a>
 
     <script>

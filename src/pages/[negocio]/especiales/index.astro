@@ -1,0 +1,22 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { RAIZ, rutas, photo } from '../../../negocios';
+export const getStaticPaths = rutas;
+const { n } = Astro.props;
+const base = `${RAIZ}/${n.slug}`;
+const { seasons, products, especiales: e } = n;
+---
+<Base n={n} pagina="especiales" desde="completa" title={e.nav} description={e.texto} breadcrumbs={[{ name: e.nav, href: '/especiales/' }]}>
+  <section class="container-x pt-10">
+    <h1 class="display text-5xl leading-none sm:text-7xl">{e.h1}</h1>
+    <p class="mt-4 max-w-xl text-lg text-cacao/80">{e.texto}</p>
+    <div class="mt-10 grid gap-4 md:grid-cols-6">
+      {seasons.map((s, i) => (
+        <a href={`${base}/especiales/${s.slug}/`} data-reveal="clip" style={`--d:${(i % 3) * 110}ms;background:${s.bg};color:${s.ink}`} class={`group relative block overflow-hidden rounded-[32px] ${seasons.length > 3 && i < 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+          <div class="p-7"><h2 class="display text-4xl leading-none">{s.title}</h2><p class="mt-2">{s.when}. {products.filter((p) => p.season === s.slug).map((p) => p.name).join(' y ')}</p></div>
+          <div class="aspect-square overflow-hidden"><img src={photo(s.img)} alt="" loading="lazy" class="h-full w-full object-cover transition duration-[1400ms] group-hover:scale-105" transition:name={`banner-${s.slug}`} /></div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
