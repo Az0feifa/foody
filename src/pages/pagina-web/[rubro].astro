@@ -1,0 +1,84 @@
+---
+import Portada from '../../layouts/Portada.astro';
+import Preguntas from '../../components/Preguntas.astro';
+import Pie from '../../components/PiePortada.astro';
+import { RAIZ, heroSrcset, fmt, minPrice, paquetes, photo, srcset, waLink } from '../../negocios';
+import { faqLd, generales, marcaLd, servicios } from '../../negocios/servicios';
+export const getStaticPaths = () => servicios.map((s) => ({ params: { rubro: s.ruta }, props: { s } }));
+const { s } = Astro.props;
+const { n } = s;
+const estilo = Object.entries(n.tema).map(([k, v]) => `${k}:${v}`).join(';');
+const demo = `${RAIZ}/${n.slug}/`;
+const raiz = new URL(`${RAIZ}/`, Astro.site).href;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const preguntas = [...s.faqs, ...generales.filter((g) => /comisión|cuesta/.test(g.q))];
+const [a, b] = n.classics.map((c) => n.products.find((p) => p.slug === c)!);
+const lineas = [[2, a], [1, b]] as const;
+const total = lineas.reduce((t, [c, p]) => t + c * minPrice(p), 0);
+const lleva = ['Portada, menú con buscador, ficha de cada producto y botón de WhatsApp.', 'Suma carrito y pedido con nombre, fecha y nota.', `Suma ${n.especiales.nav.toLowerCase()}, recomendador y armador.`];
+const ld = { '@context': 'https://schema.org', '@graph': [
+  marcaLd(raiz),
+  { '@type': 'WebPage', '@id': url, url, name: s.title, description: s.description, inLanguage: 'es-CR', isPartOf: { '@id': `${raiz}#sitio` }, mainEntity: { '@id': `${url}#servicio` } },
+  { '@type': 'Service', '@id': `${url}#servicio`, name: `Página web para ${s.para}`, serviceType: 'Diseño de páginas web con menú digital', description: s.respuesta, url, provider: { '@id': `${raiz}#foody` }, areaServed: { '@type': 'Country', name: 'Costa Rica' } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Foody', item: raiz }, { '@type': 'ListItem', position: 2, name: `Página web para ${s.para}`, item: url }] },
+  faqLd(url, preguntas),
+] };
+---
+<Portada title={`${s.title} | Foody`} description={s.description} imagen={`og-${n.slug}.jpg`} imagenAlt={`Página web para ${s.para}, con la demo de ${n.rubro.toLowerCase()}`} indexar jsonld={ld}>
+  <main style={estilo}>
+    <section class="hero-servicio relative overflow-hidden bg-yema text-cacao">
+      <div class="mx-auto flex max-w-[1440px] items-center justify-between px-5 pt-7 lg:justify-start lg:gap-8 sm:px-8 lg:px-12"><a href={`${RAIZ}/`} class="relative z-10 text-[22px] font-extrabold tracking-tight">Foody</a><a href={`${RAIZ}/`} class="ver-demos relative z-10 text-[16px] font-semibold underline-offset-4 hover:underline">Ver todas las demos</a></div>
+      <div class="mx-auto max-w-[1440px] px-5 pb-[78vw] pt-10 sm:px-8 sm:pb-[56vw] lg:px-12 lg:pb-24 lg:pt-20">
+        <div class="relative z-10 lg:max-w-[47%]">
+          <h1 class="display text-[clamp(2.1rem,4.3vw,4rem)] leading-[1.02]">Página web para {s.para}</h1>
+          <p class="mt-6 max-w-[52ch] text-[18px] leading-relaxed">{s.respuesta}</p>
+          <div class="mt-8 flex flex-wrap gap-3">
+            <a href={demo} class="btn bg-cacao text-azucar hover:bg-black">Probar la demo</a>
+            <a href={waLink(n)} target="_blank" rel="noopener" class="btn border border-cacao hover:bg-cacao hover:text-azucar">Quiero un sitio así</a>
+          </div>
+        </div>
+      </div>
+      <img src={`${RAIZ}/img/${n.hero.img}-700.webp`} srcset={heroSrcset(n.hero.img)} sizes="(min-width:64rem) 52vw, 80vw" width="700" height="700" alt={n.hero.alt} fetchpriority="high" class="plato-servicio absolute" />
+    </section>
+
+    <section class="mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28" aria-labelledby="h-res">
+      <h2 id="h-res" class="max-w-[18ch] text-[clamp(2rem,4.4vw,4rem)] font-extrabold leading-none tracking-[-0.035em]">Menos mensajes para cerrar un pedido</h2>
+      <ul class="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+        {s.resuelve.map((r) => <li><img src={photo(r.img, 480)} srcset={srcset(r.img)} sizes="(min-width:48rem) 30vw, 92vw" alt={r.alt} width="480" height="600" loading="lazy" class="aspect-[4/3] w-full rounded-[28px] object-cover" /><h3 class="mt-5 text-[23px] font-extrabold leading-tight tracking-tight">{r.t}</h3><p class="mt-2 text-[17px] leading-relaxed text-black/75">{r.p}</p></li>)}
+      </ul>
+    </section>
+
+    <section class="bg-cacao text-azucar" aria-labelledby="h-msj">
+      <div class="mx-auto grid max-w-[1440px] items-center gap-12 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-16 lg:px-12 lg:py-24">
+        <div><h2 id="h-msj" class="max-w-[14ch] text-[clamp(2rem,4.4vw,4rem)] font-extrabold leading-none tracking-[-0.035em]">Así te llega el pedido</h2><p class="mt-6 max-w-[46ch] text-[18px] leading-relaxed text-azucar/80">Entra a tu WhatsApp de siempre, ya ordenado. Vos confirmás el precio, la hora y si es para recoger o entregar.</p></div>
+        <div class="max-w-[440px] rounded-[24px] rounded-tl-[6px] bg-[#e2fbd3] p-6 text-[17px] leading-relaxed text-[#12261a] lg:justify-self-center">
+          <p>Hola {n.name}, quiero hacer este pedido:</p>
+          <ul class="my-4">{lineas.map(([c, p]) => <li>{c} × {p.name} ({p.options[0].label.toLowerCase()})</li>)}</ul>
+          <p>Nombre: Ana<br />Para: sábado, paso a recoger<br />Total: {fmt(total)} (precio de ejemplo)</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="mx-auto max-w-[1440px] px-5 pt-20 sm:px-8 lg:px-12 lg:pt-28" aria-labelledby="h-paq">
+      <h2 id="h-paq" class="max-w-[18ch] text-[clamp(2rem,4.4vw,4rem)] font-extrabold leading-none tracking-[-0.035em]">Empezá con lo que ocupás</h2>
+      <ul class="mt-10">
+        {paquetes.map((p, i) => <li class="grid gap-2 border-t border-black/15 py-6 sm:grid-cols-[10rem_1fr_auto] sm:items-baseline sm:gap-8"><h3 class="text-2xl font-extrabold tracking-tight">{p.name}</h3><p class="text-[17px] leading-relaxed">{lleva[i]}</p><a class="font-semibold underline underline-offset-4" href={`${demo}?paquete=${p.id}`} aria-label={`Ver en la demo el paquete ${p.name}`}>Ver en la demo</a></li>)}
+      </ul>
+    </section>
+
+    <Preguntas titulo="Antes de decidir" lista={preguntas} />
+
+    <section class="mx-auto max-w-[1440px] px-5 pb-20 sm:px-8 lg:px-12 lg:pb-28">
+      <div class="flex flex-wrap items-center justify-between gap-6 rounded-[32px] bg-yema p-8 text-cacao sm:p-12">
+        <p class="display max-w-[18ch] text-[clamp(1.6rem,3vw,2.6rem)] leading-tight">Contanos qué vendés y lo adaptamos</p>
+        <a href={waLink(n)} target="_blank" rel="noopener" class="btn bg-cacao text-azucar hover:bg-black">Escribir por WhatsApp</a>
+      </div>
+    </section>
+  </main>
+  <Pie />
+</Portada>
+<style>
+  .plato-servicio { width: 104vw; max-width: none; right: -22vw; bottom: -34vw; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .plato-servicio { width: 84vw; right: -8vw; bottom: -32vw; } }
+  @media (min-width: 64rem) { .hero-servicio { min-height: min(86svh, 760px); } .plato-servicio { width: 52vw; right: -5vw; bottom: auto; top: 50%; translate: 0 -46%; } }
+</style>

@@ -11,8 +11,8 @@ export default defineConfig({
   base: enNetlify ? '/' : '/foody',
   trailingSlash: 'always',
   integrations: [
-    // Las propuestas para negocios reales no se listan.
-    sitemap({ filter: (p) => !p.includes('/spongy/') }),
+    // Solo lo que debe salir en buscadores: portada, entrada de cada demo y páginas por rubro.
+    sitemap({ filter: (p) => !p.includes('/spongy/') && (p.includes('/pagina-web/') || new URL(p).pathname.replace(enNetlify ? '' : '/foody', '').split('/').filter(Boolean).length < 2) }),
   ],
   vite: { plugins: [tailwindcss()] },
 });

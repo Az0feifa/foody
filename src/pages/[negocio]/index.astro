@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Icon from '../../components/Icon.astro';
-import { RAIZ, rutas, photo, srcset, fmt, minPrice, qvData, waLink } from '../../negocios';
+import { RAIZ, rutas, photo, srcset, fmt, minPrice, qvData, waLink, heroSrcset } from '../../negocios';
 export const getStaticPaths = rutas;
 const { n } = Astro.props;
 const base = `${RAIZ}/${n.slug}`;
@@ -21,12 +21,12 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, k
     <div class="absolute left-1/2 top-[calc(84px+var(--barra))] w-[100vw] -translate-x-[24%] sm:w-[80vw] lg:left-auto lg:right-[-15vw] lg:top-1/2 lg:w-[min(66vw,118svh)] lg:translate-x-0 lg:-translate-y-[46%]">
       <div class="donut-roll">
         <button id="donut" type="button" class="block w-full cursor-pointer rounded-full focus-visible:outline-4 focus-visible:outline-cacao" aria-label={hero.accion}>
-          <span class="block" data-squish><img data-spin="0.14" class="donut-spin block w-full" src={`${RAIZ}/img/${hero.img}-1400.webp`} srcset={`${RAIZ}/img/${hero.img}-700.webp 700w, ${RAIZ}/img/${hero.img}-1400.webp 1400w`} sizes="(min-width:1024px) 66vw, 100vw" width="1400" height="1400" alt={hero.alt} fetchpriority="high" /></span>
+          <span class="block" data-squish><img data-spin="0.14" class="donut-spin block w-full" src={`${RAIZ}/img/${hero.img}-1000.webp`} srcset={heroSrcset(hero.img)} sizes="(min-width:1024px) 66vw, 80vw" width="1400" height="1400" alt={hero.alt} fetchpriority="high" /></span>
         </button>
       </div>
     </div>
-    <div class="pointer-events-none absolute left-[3vw] top-[calc(116px+var(--barra))] w-[24vw] lg:left-auto max-w-[250px] lg:right-[46vw] lg:top-[13svh] lg:w-[11vw]"><div data-parallax="0.35"><div class="pop-in" style="--p:1.3s"><img class="bob w-full" src={`${RAIZ}/img/${hero.floats[0].img}-720.webp`} width={hero.floats[0].w} height={hero.floats[0].h} alt="" /></div></div></div>
-    {hero.floats[1] && <div class="pointer-events-none absolute bottom-[4svh] right-[2vw] hidden w-[17vw] max-w-[330px] lg:block"><div data-parallax="-0.25"><div class="pop-in" style="--p:1.5s"><img class="bob w-full" style="--d:-3s" src={`${RAIZ}/img/${hero.floats[1].img}-720.webp`} width={hero.floats[1].w} height={hero.floats[1].h} alt="" /></div></div></div>}
+    <div class="pointer-events-none absolute left-[3vw] top-[calc(116px+var(--barra))] w-[24vw] lg:left-auto max-w-[250px] lg:right-[46vw] lg:top-[13svh] lg:w-[11vw]"><div data-parallax="0.35"><div class="pop-in" style="--p:1.3s"><img class="bob w-full" src={`${RAIZ}/img/${hero.floats[0].img}-360.webp`} srcset={`${RAIZ}/img/${hero.floats[0].img}-360.webp 360w, ${RAIZ}/img/${hero.floats[0].img}-720.webp 720w`} sizes="(min-width:1024px) 11vw, 24vw" width={hero.floats[0].w} height={hero.floats[0].h} alt="" /></div></div></div>
+    {hero.floats[1] && <div class="pointer-events-none absolute bottom-[4svh] right-[2vw] hidden w-[17vw] max-w-[330px] lg:block"><div data-parallax="-0.25"><div class="pop-in" style="--p:1.5s"><img class="bob w-full" style="--d:-3s" src={`${RAIZ}/img/${hero.floats[1].img}-360.webp`} srcset={`${RAIZ}/img/${hero.floats[1].img}-360.webp 360w, ${RAIZ}/img/${hero.floats[1].img}-720.webp 720w`} sizes="17vw" width={hero.floats[1].w} height={hero.floats[1].h} alt="" /></div></div></div>}
 
     <div class="hero-body container-x relative flex min-h-[100svh] flex-col justify-end pb-8 pt-[calc(84px+86vw+var(--barra))] sm:pt-[calc(84px+66vw+var(--barra))] lg:pb-16 lg:pt-40 pointer-events-none">
       <h1 class="display text-[calc(clamp(3.6rem,9.6vw,10.5rem)*var(--titular,1))] leading-[0.9]">

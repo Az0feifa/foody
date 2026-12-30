@@ -10,6 +10,12 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
+# La propuesta para un negocio real no sale en buscadores.
+[[headers]]
+  for = "/spongy/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+
 # Direcciones de cuando el sitio era solo de Spongy.
 [[redirects]]
   from = "/menu/*"

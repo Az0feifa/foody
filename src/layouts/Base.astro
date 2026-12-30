@@ -3,8 +3,10 @@ import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Icon from '../components/Icon.astro';
 import Barra from '../components/Barra.astro';
+import Iconos from '../components/Iconos.astro';
+import { marcaLd, servicioDe } from '../negocios/servicios';
 import Paquete from '../components/Paquete.astro';
-import { RAIZ, VENTAS, interes, waLink, photo, type Negocio, type Paquete as Plan } from '../negocios';
+import { RAIZ, VENTAS, robots, interes, waLink, photo, type Negocio, type Paquete as Plan } from '../negocios';
 
 interface Props {
   n: Negocio;
@@ -18,16 +20,24 @@ interface Props {
   breadcrumbs?: { name: string; href: string }[];
   hero?: boolean;
 }
-const { n, pagina = '', desde = 'basica', title, description = n.description, jsonld, breadcrumbs, hero = false } = Astro.props;
+const { n, pagina = '', desde = 'basica', title, description = servicioDe(n)?.demoDescription ?? n.description, jsonld, breadcrumbs, hero = false } = Astro.props;
 const { products, seasons } = n;
 const base = `${RAIZ}/${n.slug}`;
 const u = (p: string) => `${base}${p}`;
-const fullTitle = title ? `${title} | ${n.name}` : `${n.name} · ${n.tagline}`;
+const servicio = servicioDe(n);
+// La entrada de cada demo es lo único suyo que sale en buscadores: el resto son productos inventados.
+const indexar = n.demo && hero;
+const fullTitle = title ? `${title} | ${n.name}` : servicio ? `${servicio.demoTitle} | Foody` : `${n.name} · ${n.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(`${RAIZ}/${n.demo ? 'og-foody' : 'og'}.jpg`, Astro.site).href;
+const ogImage = new URL(`${RAIZ}/${n.demo ? `og-${n.slug}` : 'og'}.jpg`, Astro.site).href;
 
 const home = new URL(`${base}/`, Astro.site).href;
-const siteLd = n.demo ? [] : [
+const raiz = new URL(`${RAIZ}/`, Astro.site).href;
+const siteLd = n.demo ? (indexar ? [{ '@context': 'https://schema.org', '@graph': [
+  marcaLd(raiz),
+  { '@type': 'WebPage', '@id': home, url: home, name: fullTitle, description, inLanguage: 'es-CR', isPartOf: { '@id': `${raiz}#sitio` }, publisher: { '@id': `${raiz}#foody` }, about: { '@id': `${raiz}pagina-web/${servicio!.ruta}/#servicio` } },
+  { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Foody', item: raiz }, { '@type': 'ListItem', position: 2, name: `Demo de ${n.rubro.toLowerCase()}`, item: home }] },
+] }] : []) : [
   { '@context': 'https://schema.org', '@type': n.tipoLd, name: n.name, url: home, telephone: n.phoneDisplay, sameAs: n.social.map((s) => s.href), address: { '@type': 'PostalAddress', ...n.direccionLd } },
   { '@context': 'https://schema.org', '@type': 'WebSite', name: n.name, url: home, inLanguage: 'es-CR' },
 ];
@@ -35,7 +45,7 @@ const crumbLd = breadcrumbs && {
   '@context': 'https://schema.org', '@type': 'BreadcrumbList',
   itemListElement: [{ name: 'Inicio', href: '/' }, ...breadcrumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: new URL(u(c.href), Astro.site).href })),
 };
-const allLd = [...siteLd, ...(crumbLd ? [crumbLd] : []), ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])];
+const allLd = [...siteLd, ...(n.demo ? [] : [...(crumbLd ? [crumbLd] : []), ...(jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [])])];
 
 const e = n.especiales;
 const kinds = n.tipos.map((t) => t.k).filter((k) => k !== 'Combos');
@@ -57,10 +67,9 @@ const largo = n.name.length > 8;
     <Paquete />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <!-- Demo: no indexar una muestra. En el sitio real se quita esta línea. -->
-    <meta name="robots" content="noindex, follow" />
+    <meta name="robots" content={robots(indexar, Astro.site)} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href={`${RAIZ}/favicon.svg`} type="image/svg+xml" />
+    {n.demo ? <Iconos /> : <link rel="icon" href={`${RAIZ}/favicon-dona.svg`} type="image/svg+xml" />}
     <link rel="sitemap" href={`${RAIZ}/sitemap-index.xml`} />
     <meta name="theme-color" content={n.tema['--color-yema'] ?? '#ffc42e'} />
     <meta property="og:type" content="website" />
@@ -164,6 +173,7 @@ const largo = n.name.length > 8;
           <p class="display text-4xl leading-none">{n.demo ? '¿Lo querés para tu negocio?' : n.textos.antojo}</p>
           <p class="mt-4 leading-relaxed text-azucar/75">{n.demo ? 'Este sitio es una muestra. Escribinos y lo hacemos con tu menú, tus fotos y tu número.' : n.textos.antojoP}</p>
           <a href={waLink(n)} target="_blank" rel="noopener" class="btn mt-6 bg-yema text-cacao hover:bg-azucar">{n.demo ? 'Quiero un sitio así' : 'Escribir por WhatsApp'}</a>
+          {servicio && <p class="mt-5"><a class="link-u" href={`${RAIZ}/pagina-web/${servicio.ruta}/`}>Página web para {servicio.para}</a></p>}
           <ul class="mt-8 flex gap-3">
             {n.social.map((s) => <li><a href={s.href} target="_blank" rel="noopener" class="grid h-11 w-11 place-items-center rounded-full border border-azucar/25 transition hover:bg-azucar hover:text-cacao" aria-label={`${s.name} de ${n.name}`}><Icon name={s.icon} /></a></li>)}
           </ul>
