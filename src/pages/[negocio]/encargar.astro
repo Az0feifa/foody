@@ -37,13 +37,13 @@ const base = `${RAIZ}/${n.slug}`;
             <div><p class="font-semibold leading-tight">{n.name}</p><p class="text-xs text-white/85">{n.phoneDisplay}</p></div>
           </div>
           <div class="p-4">
-            <p class="mb-3 text-center text-xs text-cacao/75">Así llega el mensaje</p>
+            <p class="mb-3 text-center text-xs text-cacao/75">{n.demo ? 'Así le llega el pedido al negocio' : 'Así llega el mensaje'}</p>
             <p id="preview" class="ml-6 whitespace-pre-line break-words rounded-2xl rounded-tr-sm bg-[#d9fdd3] p-4 text-[15px] leading-snug text-[#111b21]" aria-live="polite"></p>
           </div>
         </div>
         <button class="btn mt-4 w-full bg-[#25D366] !py-4 text-base font-semibold text-[#06281a] hover:bg-yema" type="submit">Enviar por WhatsApp</button>
         <p id="err" class="mt-3 hidden text-sm font-medium text-red-700" role="alert"></p>
-        <p class="mt-3 text-center text-sm text-malta">Aquí no se cobra nada. El mensaje sale cuando vos lo enviás desde WhatsApp.</p>
+        <p class="mt-3 text-center text-sm text-malta">{n.demo ? 'Es una demo: no se cobra ni se prepara nada. El WhatsApp nos llega a nosotros, con tu interés en un sitio así y esta prueba debajo.' : 'Aquí no se cobra nada. El mensaje sale cuando vos lo enviás desde WhatsApp.'}</p>
       </aside>
     </form>
   </section>

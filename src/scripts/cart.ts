@@ -23,7 +23,11 @@ export function setQty(id: string, qty: number) {
   save(getCart().map((i) => (i.id === id ? { ...i, qty: Math.max(0, Math.min(qty, MAX)) } : i)).filter((i) => i.qty > 0));
 }
 
-export const waUrl = (text: string) => `https://wa.me/${document.body.dataset.wa || ''}?text=${encodeURIComponent(text)}`;
+// En las demos el mensaje empieza con el interés en el sitio y debajo va la prueba.
+export const waUrl = (text: string) => {
+  const { wa = '', interes } = document.body.dataset;
+  return `https://wa.me/${wa}?text=${encodeURIComponent(interes ? `${interes}\n\nMi prueba en la demo:\n${text}` : text)}`;
+};
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]!));
 

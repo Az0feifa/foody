@@ -2,6 +2,9 @@
 @import "@fontsource/bagel-fat-one";
 @import "@fontsource/shrikhand";
 @import "@fontsource/bowlby-one";
+@import "@fontsource/caprasimo";
+@import "@fontsource/titan-one";
+@import "@fontsource/kavoon";
 @import "@fontsource-variable/figtree";
 
 @theme {
@@ -71,6 +74,7 @@ body { @apply bg-azucar text-cacao font-sans antialiased; font-feature-settings:
 /* Queque a la medida */
 .dibujo * { transition: fill .5s ease; }
 .dibujo [data-ver] { transform-box: fill-box; transform-origin: center; transition: opacity .35s ease, transform .55s var(--ease-masa); }
+.dibujo [data-alto] { transition: transform .6s var(--ease-masa); }
 .dibujo .fuera { opacity: 0; transform: scale(.7); }
 .hero-img { transform: scale(1.12); animation: settle 2.6s var(--ease-silk) forwards; }
 @keyframes settle { to { transform: scale(1.02); } }

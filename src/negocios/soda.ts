@@ -19,6 +19,7 @@ const products: Product[] = [
 
 export const soda: Negocio = {
   slug: 'soda', name: 'La Hornilla', rubro: 'Soda', demo: true, tipoLd: 'Restaurant',
+  gancho: 'Plato del día y casado a tu gusto',
   tagline: 'Casados, pinto y frescos con pedido por WhatsApp',
   description: 'Sitio de muestra con una marca ficticia de soda: menú, plato del día, casado a tu gusto y pedido por WhatsApp.',
   phoneDisplay: 'Aquí va tu número', phone: '', place: 'Aquí va tu dirección', social: [],

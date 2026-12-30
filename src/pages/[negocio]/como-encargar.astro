@@ -18,7 +18,7 @@ const colores = ['bg-yema', 'bg-algodon', 'bg-menta', 'bg-cielo'];
           <li data-reveal class={`grid grid-cols-[auto_1fr] gap-6 rounded-[32px] p-7 sm:p-10 ${colores[i]}`}><span class="display text-6xl leading-none" aria-hidden="true">{i + 1}</span><div><h2 class="display text-3xl leading-none">{t}</h2><p class="mt-3 text-lg leading-relaxed text-cacao/85">{d}</p></div></li>
         ))}
       </ol>
-      <div class="mt-8 flex flex-wrap gap-3"><a href={`${base}/menu/`} class="btn-solid">Ver el menú</a><a href={waLink(n)} target="_blank" rel="noopener" class="btn-line">Escribir directo</a></div>
+      <div class="mt-8 flex flex-wrap gap-3"><a href={`${base}/menu/`} class="btn-solid">Ver el menú</a><a href={waLink(n)} target="_blank" rel="noopener" class="btn-line">{n.demo ? 'Quiero un sitio así' : 'Escribir directo'}</a></div>
     </div>
   </section>
 </Base>

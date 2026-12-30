@@ -1,0 +1,22 @@
+---
+const reparte = (n: number, r: number, giro: number) => Array.from({ length: n }, (_, i) => {
+  const a = ((i * 137.5 + giro) * Math.PI) / 180, d = Math.sqrt((i + 0.6) / n) * r;
+  return `translate(${(260 + Math.cos(a) * d).toFixed(1)} ${(260 + Math.sin(a) * d).toFixed(1)}) rotate(${(i * 71 + giro) % 360})`;
+});
+const borde = (de: number, a: number, n: number, r: number) => Array.from({ length: n }, (_, i) => { const g = de + ((a - de) * i) / (n - 1), t = (g * Math.PI) / 180; return `translate(${(260 + Math.cos(t) * r).toFixed(1)} ${(260 + Math.sin(t) * r).toFixed(1)}) rotate(${g + 90})`; });
+---
+<svg id="dibujo" class="dibujo block w-full" viewBox="0 0 520 520" role="img" aria-label="Vista previa del ceviche">
+  <circle cx="265" cy="272" r="244" fill="#0b2a5c" opacity=".25" />
+  <circle cx="260" cy="260" r="244" fill="#fff" /><circle cx="260" cy="260" r="238" fill="none" stroke="#1f54c4" stroke-width="8" />
+  <circle cx="260" cy="260" r="176" fill="#dfe9ee" /><circle data-fill="chile" cx="260" cy="260" r="166" />
+  <circle cx="260" cy="260" r="150" fill="#fff" opacity=".28" />
+  <g data-ver="base:pescado,mixto">{reparte(20, 134, 10).map((t, i) => <g transform={t}><rect x="-25" y="-21" width="50" height="42" rx="11" fill="#d9cfc0" /><rect x="-25" y="-24" width="50" height="42" rx="11" fill={i % 3 ? '#fffaf2' : '#fff0e6'} /><path d="M-14-12 12-6M-14 2 12 8" stroke="#f0cfc0" stroke-width="4" stroke-linecap="round" /></g>)}</g>
+  <g data-ver="base:camaron,mixto">{reparte(10, 128, 75).map((t) => <g transform={t}><path d="M22-20C-4-38-34-18-30 10-27 30-8 36 6 28" fill="none" stroke="#e2603f" stroke-width="21" stroke-linecap="round" /><path d="M20-20C-4-34-30-16-27 9-24 26-8 31 4 26" fill="none" stroke="#ff9b78" stroke-width="12" stroke-linecap="round" /><path d="M-14-24-8-14M-29-8-17-6M-28 13-16 8" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round" /><path d="M8 28 28 20 24 38Z" fill="#c9402a" /></g>)}</g>
+  <g data-ver="ing:maiz">{reparte(24, 146, 33).map((t) => <path transform={t} d="M-8-7Q0-13 8-7L5 8Q0 11-5 8Z" fill="#ffcf33" stroke="#d99a12" stroke-width="2" />)}</g>
+  <g data-ver="ing:cebolla">{reparte(15, 146, 120).map((t) => <path transform={t} d="M-32 8C-20-20 20-20 32 8" fill="none" stroke="#a2327f" stroke-width="7" stroke-linecap="round" />)}{reparte(15, 146, 120).map((t) => <path transform={t} d="M-30 11C-18-14 18-14 30 11" fill="none" stroke="#f1bfe0" stroke-width="4" stroke-linecap="round" />)}</g>
+  <g data-ver="ing:culantro">{reparte(20, 150, 205).map((t) => <path transform={t} d="M0 11V0M0 0C-13 0-14-11-7-12-5-18 5-18 7-12 14-11 13 0 0 0Z" fill="#3f9a35" stroke="#2f7a28" stroke-width="2.500" stroke-linecap="round" />)}</g>
+  <g data-ver="ing:aguacate">{[0, 1, 2, 3].map((i) => <path transform={`translate(${196 + i * 40} ${330 + (i % 3 ? 14 : 0)}) rotate(${-24 + i * 16})`} d="M-14-48C34-36 34 36-14 48-4 18-4-18-14-48Z" fill="#dce87e" stroke="#5d9437" stroke-width="5" stroke-linejoin="round" />)}</g>
+  <g data-ver="ing:patacones">{borde(150, 248, 4, 196).map((t) => <g transform={t}><circle cy="4" r="42" fill="#9a6a14" opacity=".5" /><circle r="42" fill="#d9a22c" /><circle r="33" fill="#f0c552" /><path d="M-18-8Q0-20 18-6M-14 12Q2 4 16 12" fill="none" stroke="#c98d1d" stroke-width="5" stroke-linecap="round" /></g>)}</g>
+  <g data-ver="ing:galletas">{borde(-64, 28, 4, 200).map((t) => <g transform={t}><rect x="-33" y="-29" width="66" height="66" rx="8" fill="#a8762e" opacity=".5" /><rect x="-33" y="-33" width="66" height="66" rx="8" fill="#f3d596" stroke="#d6a552" stroke-width="4" /><g fill="#b98236">{[-15, 0, 15].flatMap((x) => [-15, 0, 15].map((y) => <circle cx={x} cy={y} r="3.500" />))}</g></g>)}</g>
+  <g transform="translate(378 392) rotate(-18)"><circle r="42" fill="#5f9d22" /><circle r="35" fill="#eff8c4" />{[0, 60, 120, 180, 240, 300].map((g) => <path transform={`rotate(${g})`} d="M0-4 12-28Q0-36-12-28Z" fill="#b5d94a" />)}</g>
+</svg>

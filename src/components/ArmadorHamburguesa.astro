@@ -1,0 +1,20 @@
+---
+// Cada capa mide lo que dice data-alto; el script las apila de abajo hacia arriba según lo escogido.
+const onda = (n: number, w: number, a: number) => { const p = w / n; return Array.from({ length: n }, (_, i) => `q${p / 2} ${i % 2 ? -a : a} ${p} 0`).join(''); };
+const grumos = Array.from({ length: 15 }, (_, i) => ({ x: -146 + i * 21, y: -26 + ((i * 17) % 22), r: 4 + (i % 3) * 2 }));
+---
+<svg id="dibujo" class="dibujo block w-full" viewBox="0 0 520 520" role="img" aria-label="Vista previa de la hamburguesa">
+  <ellipse cx="268" cy="474" rx="190" ry="20" fill="#2a0d0a" opacity=".25" />
+  <g data-pila data-x="260" data-y="470">
+    <g data-alto="50"><path data-fill="pan" d="M-160-48H160V-26A26 26 0 0 1 134 0H-134A26 26 0 0 1-160-26Z" /><path d="M-160-48H160V-38H-160Z" fill="#ffe7b5" /></g>
+    <g data-alto="46"><g data-ver="torta:res"><rect x="-168" y="-48" width="336" height="48" rx="24" fill="#5a2c1c" />{grumos.map((g) => <circle cx={g.x} cy={g.y} r={g.r} fill="#7c4329" />)}</g><g data-ver="torta:pollo"><path d={`M-168-10c-14-40 20-48 40-38 40-14 70 6 110-4s70-2 100-2 96 4 86 40c-6 20-40 14-70 14s-60 6-100 0-80 6-110 0-50 8-56-10Z`} fill="#d98527" />{grumos.map((g) => <circle cx={g.x} cy={g.y} r={g.r} fill="#f3b04e" />)}</g><g data-ver="torta:lentejas"><rect x="-168" y="-48" width="336" height="48" rx="22" fill="#8f5f2a" />{grumos.map((g, i) => <circle cx={g.x} cy={g.y} r={g.r} fill={i % 2 ? '#5f7d33' : '#c98b3d'} />)}</g></g>
+    <g data-alto="18"><g data-ver="ing:queso"><path d="M-172-20H172L150-2 118 0 96 30 70 0H-20L-48 40-78 0H-130Z" fill="#ff9412" /><path d="M-172-20H172L164-12H-164Z" fill="#ffb347" /></g></g>
+    <g data-alto="46"><g data-ver="ing:doble"><rect x="-166" y="-48" width="332" height="48" rx="24" fill="#5a2c1c" />{grumos.map((g) => <circle cx={-g.x} cy={g.y} r={g.r} fill="#7c4329" />)}</g></g>
+    <g data-alto="22"><g data-ver="ing:tocineta"><path d={`M-176-10${onda(8, 352, 18)}`} fill="none" stroke="#a62c20" stroke-width="20" stroke-linecap="round" /><path d={`M-174-13${onda(8, 348, 18)}`} fill="none" stroke="#f3a98a" stroke-width="5" stroke-linecap="round" /></g></g>
+    <g data-alto="22"><g data-ver="ing:pepinillos">{[-116, -38, 40, 118].map((x) => <g><rect x={x - 38} y="-22" width="76" height="22" rx="11" fill="#5f8f2c" /><rect x={x - 32} y="-18" width="64" height="9" rx="4.500" fill="#a9cf5a" /></g>)}</g></g>
+    <g data-alto="28"><g data-ver="ing:tomate">{[-82, 82].map((x) => <g><rect x={x - 80} y="-28" width="160" height="28" rx="14" fill="#d62f1f" /><rect x={x - 66} y="-22" width="132" height="8" rx="4" fill="#ff7d5e" /></g>)}</g></g>
+    <g data-alto="20"><g data-ver="ing:cebolla">{[-108, 0, 108].map((x) => <g><rect x={x - 54} y="-19" width="108" height="19" rx="9.500" fill="#8d2f78" /><rect x={x - 46} y="-14" width="92" height="8" rx="4" fill="#f3cfe8" /></g>)}</g></g>
+    <g data-alto="26"><g data-ver="ing:lechuga"><path d={`M-184-22H184V-8${onda(9, -368, -34)}Z`} fill="#6fb52c" /><path d="M-172-20H172" stroke="#b6e36a" stroke-width="7" stroke-linecap="round" /></g></g>
+    <g data-alto="120"><path data-fill="pan" d="M-164-6C-172-92-92-124 0-124S172-92 164-6Q160 2 146 2H-146Q-160 2-164-6Z" /><path d="M-118-74C-92-98-50-106-12-107" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="11" stroke-linecap="round" /><g fill="#fff3cf">{[[-86, -58, -20], [-46, -84, 15], [0, -66, 0], [44, -90, 30], [86, -62, -12], [-18, -104, 60], [118, -40, 20], [-120, -34, 40], [44, -44, -30], [-46, -38, 10]].map(([x, y, g]) => <ellipse cx={x} cy={y} rx="8" ry="5" transform={`rotate(${g} ${x} ${y})`} />)}</g></g>
+  </g>
+</svg>

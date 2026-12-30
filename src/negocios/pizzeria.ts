@@ -27,6 +27,7 @@ const products: Product[] = [
 
 export const pizzeria: Negocio = {
   slug: 'pizzeria', name: 'Tizón', rubro: 'Pizzería', demo: true, tipoLd: 'Restaurant',
+  gancho: 'Combos y pizza a tu gusto',
   tagline: 'Pizza al horno con pedido por WhatsApp',
   description: 'Sitio de muestra con una marca ficticia de pizzería: menú, combos, pizza a tu gusto y pedido por WhatsApp.',
   phoneDisplay: 'Aquí va tu número', phone: '', place: 'Aquí va tu dirección', social: [],

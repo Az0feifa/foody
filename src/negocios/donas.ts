@@ -5,6 +5,7 @@ import { products, seasons, spongy } from './spongy';
 export const donas: Negocio = {
   ...spongy,
   slug: 'donas', name: 'Pompa', rubro: 'Donas', demo: true,
+  gancho: 'Encargos por fecha y queques a la medida',
   tagline: 'Donas, berlinas y queques por encargo',
   description: 'Sitio de muestra con una marca ficticia de donas: menú, combos por temporada, queque a la medida y pedido por WhatsApp.',
   phoneDisplay: 'Aquí va tu número', phone: '', place: 'Aquí va tu dirección', mapa: undefined, direccionLd: undefined, social: [],

@@ -16,6 +16,6 @@ const { faqs } = n;
         </details>
       ))}
     </div>
-    <a href={waLink(n, `Hola ${n.name}, tengo una pregunta.`)} target="_blank" rel="noopener" class="btn-solid mt-10">Preguntar por WhatsApp</a>
+    <a href={n.demo ? waLink(n) : waLink(n, `Hola ${n.name}, tengo una pregunta.`)} target="_blank" rel="noopener" class="btn-solid mt-10">{n.demo ? 'Quiero un sitio así' : 'Preguntar por WhatsApp'}</a>
   </section>
 </Base>

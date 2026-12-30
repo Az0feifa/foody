@@ -14,7 +14,7 @@ const q = n.mapa && encodeURIComponent(n.mapa);
         <a href={waLink(n)} target="_blank" rel="noopener" class="group rounded-[32px] bg-yema p-8 sm:p-10">
           <Icon name="phone" class="h-9 w-9 transition duration-500 group-hover:-rotate-12" />
           <span class="display mt-10 block text-4xl leading-none sm:text-5xl">{n.phoneDisplay}</span>
-          <span class="mt-2 block text-lg">Pedidos y preguntas por WhatsApp</span>
+          <span class="mt-2 block text-lg">{n.demo ? 'En la demo, tocá aquí para pedir un sitio así' : 'Pedidos y preguntas por WhatsApp'}</span>
         </a>
         {n.social.length > 0 && <ul class="grid gap-4 sm:grid-cols-3">
           {n.social.map((s, i) => <li><a href={s.href} target="_blank" rel="noopener" class={`block h-full rounded-[28px] p-6 transition hover:-translate-y-1 ${['bg-algodon', 'bg-cielo', 'bg-menta'][i]}`}><Icon name={s.icon} class="h-7 w-7" /><span class="mt-6 block font-semibold">{s.name}</span><span class="text-sm">{s.handle}</span></a></li>)}

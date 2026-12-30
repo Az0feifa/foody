@@ -9,7 +9,7 @@ const base = `${RAIZ}/${n.slug}`;
   <section class="container-x max-w-3xl pt-12 text-center">
     <img src={`${RAIZ}/img/${n.hero.img}-700.webp`} alt="" width="220" height="220" class="turn mx-auto w-[220px]" />
     <h1 class="display mt-8 text-5xl leading-none sm:text-7xl">Falta darle enviar</h1>
-    <p class="mx-auto mt-5 max-w-lg text-lg text-cacao/80">El pedido se abrió escrito en WhatsApp. Envialo desde ahí y {n.name} te confirma precio y fecha.</p>
+    <p class="mx-auto mt-5 max-w-lg text-lg text-cacao/80">{n.demo ? 'Así de armado le llegaría un pedido a tu negocio. En esta demo el mensaje es para nosotros: envialo y hablamos de tu sitio.' : `El pedido se abrió escrito en WhatsApp. Envialo desde ahí y ${n.name} te confirma precio y fecha.`}</p>
     <div class="mt-8 flex flex-wrap justify-center gap-3">
       <a id="again" href={waLink(n)} target="_blank" rel="noopener" class="btn-solid">Abrir WhatsApp otra vez</a>
       <a href={`${base}/menu/`} class="btn-line">Volver al menú</a>

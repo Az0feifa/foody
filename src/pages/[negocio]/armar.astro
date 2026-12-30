@@ -3,11 +3,14 @@ import Base from '../../layouts/Base.astro';
 import Queque from '../../components/ArmadorQueque.astro';
 import Pizza from '../../components/ArmadorPizza.astro';
 import Plato from '../../components/ArmadorPlato.astro';
+import Cafe from '../../components/ArmadorCafe.astro';
+import Hamburguesa from '../../components/ArmadorHamburguesa.astro';
+import Ceviche from '../../components/ArmadorCeviche.astro';
 import { rutas } from '../../negocios';
 export const getStaticPaths = rutas;
 const { n } = Astro.props;
 const a = n.armador;
-const Dibujo = { queque: Queque, pizza: Pizza, plato: Plato }[a.tipo];
+const Dibujo = { queque: Queque, pizza: Pizza, plato: Plato, cafe: Cafe, hamburguesa: Hamburguesa, ceviche: Ceviche }[a.tipo];
 ---
 <Base n={n} pagina="armar" desde="completa" title={a.nav} description={a.texto} breadcrumbs={[{ name: a.nav, href: '/armar/' }]}>
   <section class="container-x pt-10">
@@ -35,7 +38,7 @@ const Dibujo = { queque: Queque, pizza: Pizza, plato: Plato }[a.tipo];
         <label class="block"><span class="display text-2xl">Fecha</span><input name="date" type="date" class="field mt-3" /></label>
         <div>
           <button class="btn w-full bg-[#25D366] !py-4 text-base font-semibold text-[#06281a] hover:bg-yema">Enviar la idea por WhatsApp</button>
-          <p class="mt-3 text-sm text-malta">Opciones de ejemplo. {n.name} confirma qué puede hacer y el precio.</p>
+          <p class="mt-3 text-sm text-malta">{n.demo ? 'Opciones de ejemplo. En esta demo el mensaje nos llega a nosotros, con tu interés en un sitio así.' : `Opciones de ejemplo. ${n.name} confirma qué puede hacer y el precio.`}</p>
         </div>
       </form>
     </div>
@@ -52,8 +55,17 @@ const Dibujo = { queque: Queque, pizza: Pizza, plato: Plato }[a.tipo];
       const resumen = () => [...form.querySelectorAll<HTMLElement>('[data-grupo]')].map((g) => `${g.dataset.titulo}: ${sel(g.dataset.grupo!).map((i) => i.value).join(', ') || 'nada'}`);
       const draw = () => {
         svg.querySelectorAll<SVGElement>('[data-fill]').forEach((e) => (e.style.fill = v(e.dataset.fill!)));
-        svg.querySelectorAll<SVGElement>('[data-ver]').forEach((e) => { const [k, x] = e.dataset.ver!.split(':'); e.classList.toggle('fuera', !sel(k).some((i) => i.dataset.v === x)); });
+        svg.querySelectorAll<SVGElement>('[data-ver]').forEach((e) => { const [k, x] = e.dataset.ver!.split(':'); e.classList.toggle('fuera', !sel(k).some((i) => x.split(',').includes(i.dataset.v!))); });
         svg.querySelectorAll<SVGElement>('[data-escala]').forEach((e) => (e.style.transform = `scale(${v(e.dataset.escala!)})`));
+        // Capas apiladas: cada una sube lo que miden las que quedaron debajo.
+        svg.querySelectorAll<SVGElement>('[data-pila]').forEach((p) => {
+          let y = Number(p.dataset.y);
+          p.querySelectorAll<SVGElement>('[data-alto]').forEach((c) => {
+            c.style.transform = `translate(${p.dataset.x}px, ${y}px)`;
+            const v = c.querySelectorAll('[data-ver]');
+            if (!v.length || [...v].some((e) => !e.classList.contains('fuera'))) y -= Number(c.dataset.alto);
+          });
+        });
         const t = document.getElementById('flag-t');
         if (t) {
           t.textContent = txt('msg'); t.setAttribute('font-size', String(Math.min(30, 420 / Math.max(txt('msg').length, 1))));
