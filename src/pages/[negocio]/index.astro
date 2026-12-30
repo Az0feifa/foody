@@ -85,7 +85,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, k
       <a href={u('/menu/')} data-reveal class="link-u self-start font-semibold sm:self-auto">Ver el menú completo</a>
     </div>
     <div class="mt-12 grid gap-4 md:grid-cols-12 md:grid-rows-2 md:[height:min(92vh,900px)]">
-      {tipos.map((t, i) => ({ t: t.k, d: t.d, h: `/menu/?tipo=${t.k}`, img: t.img, c: ['md:col-span-5 md:row-span-2', 'md:col-span-4', 'md:col-span-3', 'md:col-span-7'][i] })).map((c, i) => (
+      {tipos.map((t, i) => ({ t: t.k, d: t.d, h: `/menu/?tipo=${encodeURIComponent(t.k)}`, img: t.img, c: ['md:col-span-5 md:row-span-2', 'md:col-span-4', 'md:col-span-3', 'md:col-span-7'][i] })).map((c, i) => (
         <a href={u(c.h)} class={`group relative block aspect-[4/5] overflow-hidden rounded-[32px] md:aspect-auto ${c.c}`} data-reveal="clip" style={`--d:${i * 120}ms`}>
           <img src={photo(c.img)} srcset={srcset(c.img)} sizes="(min-width:768px) 50vw, 100vw" alt="" loading="lazy" class="h-full w-full object-cover transition duration-[1600ms] ease-[var(--ease-silk)] group-hover:scale-[1.06]" />
           <div class="absolute inset-x-3 bottom-3 flex items-center justify-between gap-4 rounded-[24px] bg-azucar p-5 text-cacao">

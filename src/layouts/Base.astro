@@ -94,7 +94,7 @@ const largo = n.name.length > 8;
                 <div class="container-x flex gap-10 py-10 [&>*]:flex-1">
                   {kinds.map((k) => (
                     <div>
-                      <a href={u(`/menu/?tipo=${k}`)} class="display text-2xl">{k}</a>
+                      <a href={u(`/menu/?tipo=${encodeURIComponent(k)}`)} class="display text-2xl">{k}</a>
                       <ul class="mt-4 space-y-2.5 text-[15px] text-malta">
                         {byKind(k).map((p) => <li><a class="link-u hover:text-cacao" href={u(`/producto/${p.slug}/`)}>{p.name}</a></li>)}
                       </ul>
@@ -171,7 +171,7 @@ const largo = n.name.length > 8;
         <div>
           <p class="text-sm text-azucar/60">Menú</p>
           <ul class="mt-4 space-y-3">
-            {[...kinds.map((k) => [k, `/menu/?tipo=${k}`]), [e.combo, '/especiales/', 'completa'], [n.armador.nav, '/armar/', 'completa']].map(([t, h, d]) => <li data-desde={d}><a class="link-u" href={u(h)}>{t}</a></li>)}
+            {[...kinds.map((k) => [k, `/menu/?tipo=${encodeURIComponent(k)}`]), [e.combo, '/especiales/', 'completa'], [n.armador.nav, '/armar/', 'completa']].map(([t, h, d]) => <li data-desde={d}><a class="link-u" href={u(h)}>{t}</a></li>)}
           </ul>
         </div>
         <div>

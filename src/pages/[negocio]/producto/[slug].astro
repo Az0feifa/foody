@@ -10,7 +10,7 @@ const related = [...products.filter((x) => x.slug !== p.slug && x.kind === p.kin
   .filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
 const s0 = p.options[0];
 const gallery = [p.img, p.img2, p.kind === 'Queques' ? 'queque-vainilla' === p.img ? 'queque-chocolate' : 'queque-vainilla' : [n.proceso.img, n.armador.img, n.mesa.img].find((x) => x !== p.img && x !== p.img2)!];
-const parent = { name: p.kind, href: `/menu/?tipo=${p.kind}` };
+const parent = { name: p.kind, href: `/menu/?tipo=${encodeURIComponent(p.kind)}` };
 const layers = [
   { t: n.capas.t[0][0], d: n.capas.t[0][1], n: p.layers.cobertura, c: 'bg-algodon' },
   { t: n.capas.t[1][0], d: n.capas.t[1][1], n: p.layers.relleno, c: 'bg-yema' },
