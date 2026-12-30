@@ -29,7 +29,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, k
     <div class="pointer-events-none absolute left-[3vw] top-[116px] w-[24vw] lg:left-auto max-w-[250px] lg:right-[46vw] lg:top-[13svh] lg:w-[11vw]"><div data-parallax="0.35"><div class="pop-in" style="--p:1.3s"><img class="bob w-full" src={`${base}/img/float-choco-720.webp`} width="720" height="645" alt="" /></div></div></div>
     <div class="pointer-events-none absolute bottom-[4svh] right-[2vw] hidden w-[17vw] max-w-[330px] lg:block"><div data-parallax="-0.25"><div class="pop-in" style="--p:1.5s"><img class="bob w-full" style="--d:-3s" src={`${base}/img/float-berlina-720.webp`} width="720" height="672" alt="" /></div></div></div>
 
-    <div class="container-x relative flex min-h-[100svh] flex-col justify-end pb-8 pt-[calc(84px+86vw)] sm:pt-[calc(84px+66vw)] lg:pb-16 lg:pt-40 pointer-events-none">
+    <div class="hero-body container-x relative flex min-h-[100svh] flex-col justify-end pb-8 pt-[calc(84px+86vw)] sm:pt-[calc(84px+66vw)] lg:pb-16 lg:pt-40 pointer-events-none">
       <h1 class="display text-[clamp(3.6rem,9.6vw,10.5rem)] leading-[0.9]">
         <span class="line-mask"><span style="--i:0">Se antoja,</span></span>
         <span class="line-mask"><span style="--i:1">se encarga,</span></span>
@@ -39,7 +39,7 @@ const quiz = JSON.stringify(products.map((p) => ({ slug: p.slug, name: p.name, k
         <p class="font-medium leading-relaxed sm:text-lg">Donas, berlinas y queques por encargo en Coopevigua 2, Guápiles. Escogés aquí y el pedido le llega escrito al WhatsApp de Spongy.</p>
         <div class="mt-5 flex flex-wrap gap-2.5">
           <a href={u('/menu/')} class="btn-solid max-sm:px-5">Ver el menú</a>
-          <a href="#temporadas" class="btn-line max-sm:px-5">Combos<span class="max-sm:hidden">&nbsp;de temporada</span></a>
+          <a href="#temporadas" class="btn-line max-sm:px-5"><span>Combos<span class="max-sm:hidden"> de temporada</span></span></a>
         </div>
       </div>
     </div>

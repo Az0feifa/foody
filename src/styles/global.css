@@ -122,3 +122,10 @@ details[open] .plus { transform: rotate(45deg); }
 }
 
 #site-header:has(.has-mega:hover), #site-header:has(.has-mega:focus-within) { background: var(--color-azucar); color: var(--color-cacao); }
+
+/* La insignia del alojamiento ocupa la esquina inferior derecha: el sitio le deja espacio solo si aparece. */
+body:has(#nl-badge-frame) .wa-float { bottom: 4.25rem; }
+body:has(#nl-badge-frame) .cart-foot { padding-bottom: 4.5rem; }
+body:has(#nl-badge-frame) .legal { padding-bottom: 4.5rem; }
+body:has(#nl-badge-frame) .buy-bar { padding-bottom: 4rem; }
+@media (max-width: 63.99rem) { body:has(#nl-badge-frame) .hero-body { padding-bottom: 4.75rem; } }
