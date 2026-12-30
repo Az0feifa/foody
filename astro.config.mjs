@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   build: { assets: 'assets' },
   site: 'https://az0feifa.github.io',
-  base: '/spongy-demo',
+  base: '/foody',
   trailingSlash: 'always',
   integrations: [sitemap()],
   vite: { plugins: [tailwindcss()] },
