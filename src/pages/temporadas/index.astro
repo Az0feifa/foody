@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import { seasons, products, photo } from '../../data/store';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<Base title="Combos por temporada" description="Combos de ejemplo de donas y berlinas para Navidad, Día del amor, Día de la Madre, mes de la patria y cumpleaños." breadcrumbs={[{ name: 'Temporadas', href: '/temporadas/' }]}>
+  <section class="container-x pt-10">
+    <h1 class="display text-5xl leading-none sm:text-7xl">Una caja para cada fecha</h1>
+    <p class="mt-4 max-w-xl text-lg text-cacao/80">El menú cambia con el calendario. Estas temporadas son una muestra de cómo se vería cada una.</p>
+    <div class="mt-10 grid gap-4 md:grid-cols-6">
+      {seasons.map((s, i) => (
+        <a href={`${base}/temporadas/${s.slug}/`} data-reveal="clip" style={`--d:${(i % 3) * 110}ms;background:${s.bg};color:${s.ink}`} class={`group relative block overflow-hidden rounded-[32px] ${i < 2 ? 'md:col-span-3' : 'md:col-span-2'}`}>
+          <div class="p-7"><h2 class="display text-4xl leading-none">{s.title}</h2><p class="mt-2">{s.when}. {products.filter((p) => p.season === s.slug).length === 1 ? 'Un combo' : `${products.filter((p) => p.season === s.slug).length} combos`}</p></div>
+          <div class="aspect-square overflow-hidden"><img src={photo(s.img)} alt="" loading="lazy" class="h-full w-full object-cover transition duration-[1400ms] group-hover:scale-105" transition:name={`banner-${s.slug}`} /></div>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

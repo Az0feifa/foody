@@ -1,0 +1,110 @@
+---
+import Base from '../layouts/Base.astro';
+const groups = [
+  { k: 'size', t: 'Tamaño', o: [['Pequeño', '.8'], ['Mediano', '.92'], ['Grande', '1']] },
+  { k: 'flavor', t: 'Sabor', o: [['Vainilla', '#f3cf83'], ['Chocolate', '#5b2c20'], ['Fresa', '#f08aa4'], ['Zanahoria', '#c9762f']] },
+  { k: 'cover', t: 'Cobertura', o: [['Blanca', '#fffaf2'], ['Rosada', '#ff9dbb'], ['Menta', '#a9e3cf'], ['Celeste', '#9cd3f2'], ['Chocolate', '#6b3425']] },
+  { k: 'top', t: 'Encima', o: [['Chispas', 'chispas'], ['Fresas', 'fresas'], ['Candelas', 'candelas']] },
+];
+// Queque cilíndrico con una tajada fuera: C = centro, A y B = bordes del corte
+const C = [260, 190], A = [196, 239.2], B = [446, 207.9], H = 190;
+const face = (p: number[], a: number, b: number) => `${C[0]},${C[1] + a} ${p[0]},${p[1] + a} ${p[0]},${p[1] + b} ${C[0]},${C[1] + b}`;
+const bands = [[14, 62], [74, 122], [134, 190]];
+const colors = ['#d9246a', '#ffc42e', '#2f9e83', '#3b1420', '#2260da', '#ffffff'];
+const sprinkles = Array.from({ length: 46 }, (_, i) => {
+  const a = (i * 137.5 * Math.PI) / 180, r = Math.sqrt((i + 1) / 47) * 0.93;
+  return { x: 260 + Math.cos(a) * r * 190, y: 190 + Math.sin(a) * r * 48, r: (i * 47) % 180, c: colors[i % 6], deg: ((Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI + 360) % 360 };
+}).filter((s) => !(s.deg > 5 && s.deg < 122));
+---
+<Base title="Queque a tu gusto" description="Escogé sabor, cobertura y mensaje, y enviá la idea del queque al WhatsApp de Spongy." breadcrumbs={[{ name: 'Queque a tu gusto', href: '/queques/' }]}>
+  <section class="container-x pt-10">
+    <h1 class="display max-w-4xl text-5xl leading-none sm:text-7xl">Armá el queque y mirá cómo queda</h1>
+    <div class="mt-10 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      <div class="lg:sticky lg:top-32 lg:self-start">
+        <div class="overflow-hidden rounded-[40px] bg-yema">
+          <svg id="cake" viewBox="0 0 520 560" class="block w-full" role="img" aria-label="Vista previa del queque">
+            <ellipse cx="270" cy="528" rx="190" ry="20" fill="#e2a100" opacity=".55" />
+            <path d="M225 440h70l22 82q-57 18-114 0Z" fill="#f3e9ec" />
+            <ellipse cx="260" cy="428" rx="236" ry="52" fill="#e3cfd6" />
+            <ellipse cx="260" cy="418" rx="236" ry="52" fill="#fff" />
+            <g id="cake-body" style="transform-origin:260px 420px;transition:transform .7s var(--ease-masa)">
+              <ellipse cx="260" cy={190 + H} rx="198" ry="52" fill="#3b1420" opacity=".12" />
+              <!-- cobertura lateral -->
+              <path data-cover d={`M62 190V${190 + H}A198 52 0 0 0 ${A[0]} ${A[1] + H}V${A[1]}A198 52 0 0 1 62 190Z`} />
+              <path data-cover d={`M${B[0]} ${B[1]}V${B[1] + H}A198 52 0 0 0 458 ${190 + H}V190A198 52 0 0 1 ${B[0]} ${B[1]}Z`} />
+              <path d={`M62 190V${190 + H}A198 52 0 0 0 96 409V219Z`} fill="#3b1420" opacity=".07" />
+              <!-- caras del corte -->
+              <polygon points={face(A, 0, H)} fill="#fff4e4" />
+              <polygon points={face(B, 0, H)} fill="#fff9ef" />
+              {bands.map(([a, b]) => <><polygon data-flavor points={face(A, a, b)} /><polygon data-flavor points={face(B, a, b)} /></>)}
+              <polygon points={face(A, 0, H)} fill="#3b1420" opacity=".16" />
+              <!-- tapa -->
+              <path data-cover d={`M260 190L${A[0]} ${A[1]}A198 52 0 1 1 ${B[0]} ${B[1]}Z`} />
+              <path d={`M260 190L${A[0]} ${A[1]}A198 52 0 1 1 ${B[0]} ${B[1]}Z`} fill="#fff" opacity=".28" />
+              <!-- chorreado -->
+              <path d={`M62 188q4 44 16 44t14-14q6 52 18 52t15-38q7 22 17 22t14-14q8 40 20 40t20-44V${A[1]}A198 52 0 0 1 62 188Z`} fill="#d9246a" />
+              <g data-top="chispas">{sprinkles.map((s) => <rect x={s.x - 7} y={s.y - 2.5} width="14" height="5" rx="2.5" fill={s.c} transform={`rotate(${s.r} ${s.x} ${s.y})`} />)}</g>
+              <g data-top="fresas" style="display:none">
+                {[[110, 178], [165, 158], [235, 150], [305, 152], [370, 164], [150, 204], [215, 186]].map(([x, y]) => <g transform={`translate(${x} ${y})`}><path d="M0-40c18-3 27 9 23 23C19 0 8 10 0 14-8 10-19 0-23-17c-4-14 5-26 23-23Z" fill="#e0243c" /><path d="M0-36l-16-5 8-6-2-8 10 6 10-6-2 8 8 6Z" fill="#3f9b55" /><g fill="#ffd97a"><circle cx="-9" cy="-20" r="1.800" /><circle cx="6" cy="-22" r="1.800" /><circle cx="-2" cy="-8" r="1.800" /><circle cx="11" cy="-10" r="1.800" /></g></g>)}
+              </g>
+              <g data-top="candelas" style="display:none">
+                {[[130, 188], [180, 166], [240, 160], [305, 164], [362, 178]].map(([x, y], i) => <g><rect x={x - 5} y={y - 74} width="10" height="74" rx="4" fill={['#2260da', '#d9246a', '#2f9e83', '#d9246a', '#2260da'][i]} /><path d={`M${x} ${y - 108}c12 14 10 28 0 30-10-2-12-16 0-30Z`} fill="#ff7a1f" /><path d={`M${x} ${y - 96}c6 8 5 16 0 17-5-1-6-9 0-17Z`} fill="#fff1b8" /></g>)}
+              </g>
+              <!-- rótulo -->
+              <g id="flag" style="display:none"><rect x="256" y="60" width="8" height="128" rx="3" fill="#c9a07a" /><rect x="110" y="30" width="300" height="62" rx="31" fill="#3b1420" /><text id="flag-t" x="260" y="71" text-anchor="middle" fill="#fff9fb" font-family="Bagel Fat One" font-size="28"></text></g>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <form id="cakeform" class="space-y-9">
+        {groups.map((g) => (
+          <fieldset>
+            <legend class="display text-2xl">{g.t}</legend>
+            <div class="mt-3 flex flex-wrap gap-2.5">
+              {g.o.map(([l, v], i) => (
+                <label class="cursor-pointer">
+                  <input type="radio" name={g.k} value={l} data-v={v} class="peer sr-only" checked={i === (g.k === 'cover' || g.k === 'size' ? 1 : 0)} />
+                  <span class="flex items-center gap-2.5 rounded-full border border-nube bg-white px-5 py-3 font-medium transition peer-checked:border-cacao peer-checked:bg-cacao peer-checked:text-azucar peer-focus-visible:outline-2 peer-focus-visible:outline-fresa">{v.startsWith('#') && <span class="h-5 w-5 rounded-full border border-cacao/20" style={`background:${v}`}></span>}{l}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+        <label class="block"><span class="display text-2xl">Mensaje</span><input name="msg" maxlength="18" value="¡Feliz cumple!" class="field mt-3" /><span class="mt-1 block text-sm text-malta">Hasta 18 letras.</span></label>
+        <label class="block"><span class="display text-2xl">Fecha</span><input name="date" type="date" class="field mt-3" /></label>
+        <div>
+          <button class="btn w-full bg-[#25D366] !py-4 text-base font-semibold text-[#06281a] hover:bg-yema">Enviar la idea por WhatsApp</button>
+          <p class="mt-3 text-sm text-malta">Tamaños, sabores y decoraciones de ejemplo. Spongy confirma qué puede hacer y el precio.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script>
+    import { waUrl } from '../scripts/cart';
+    document.addEventListener('astro:page-load', () => {
+      const form = document.getElementById('cakeform') as HTMLFormElement | null;
+      if (!form) return;
+      const svg = document.getElementById('cake')!;
+      const cur = (k: string) => form.querySelector<HTMLInputElement>(`input[name=${k}]:checked`)!;
+      const txt = (k: string) => (form.elements.namedItem(k) as HTMLInputElement).value.trim();
+      const draw = () => {
+        svg.querySelectorAll<SVGElement>('[data-cover]').forEach((e) => (e.style.fill = cur('cover').dataset.v!));
+        svg.querySelectorAll<SVGElement>('[data-flavor]').forEach((e) => (e.style.fill = cur('flavor').dataset.v!));
+        svg.querySelectorAll<SVGElement>('[data-top]').forEach((e) => (e.style.display = e.dataset.top === cur('top').dataset.v ? '' : 'none'));
+        document.getElementById('cake-body')!.style.transform = `scale(${cur('size').dataset.v})`;
+        const t = document.getElementById('flag-t')!; t.textContent = txt('msg');
+        t.setAttribute('font-size', String(Math.min(30, 420 / Math.max(txt('msg').length, 1))));
+        document.getElementById('flag')!.style.display = txt('msg') ? '' : 'none';
+        svg.setAttribute('aria-label', `Queque ${cur('size').value.toLowerCase()} de ${cur('flavor').value.toLowerCase()}, cobertura ${cur('cover').value.toLowerCase()}, con ${cur('top').value.toLowerCase()}`);
+      };
+      form.addEventListener('input', draw);
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const d = txt('date') ? new Intl.DateTimeFormat('es-CR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(txt('date') + 'T12:00:00')) : 'por definir';
+        window.open(waUrl(['Hola Spongy, quiero encargar un queque así:', '', `Tamaño: ${cur('size').value}`, `Sabor: ${cur('flavor').value}`, `Cobertura: ${cur('cover').value}`, `Encima: ${cur('top').value}`, ...(txt('msg') ? [`Mensaje: "${txt('msg')}"`] : []), `Fecha: ${d}`, '', '¿Se puede y cuánto sale?'].join('\n')), '_blank', 'noopener');
+      });
+      draw();
+    });
+  </script>
+</Base>

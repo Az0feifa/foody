@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products, seasons, fmt, minPrice, waLink, photo, srcset, type Product } from '../../data/store';
+export function getStaticPaths() {
+  return products.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Product };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const season = seasons.find((s) => s.slug === p.season);
+const related = [...products.filter((x) => x.slug !== p.slug && x.kind === p.kind), ...products.filter((x) => x.kind !== p.kind && x.taste === p.taste), ...products.filter((x) => x.slug !== p.slug)]
+  .filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);
+const s0 = p.options[0];
+const gallery = [p.img, p.img2, p.kind === 'Queques' ? 'queque-vainilla' === p.img ? 'queque-chocolate' : 'queque-vainilla' : 'manos'];
+const parent = season ? { name: season.title, href: `/temporadas/${season.slug}/` } : { name: p.kind, href: `/menu/?tipo=${p.kind}` };
+const layers = [
+  { t: 'Por fuera', d: 'Lo primero que se ve', n: p.layers.cobertura, c: 'bg-algodon' },
+  { t: 'En medio', d: 'Lo que aparece al morder', n: p.layers.relleno, c: 'bg-yema' },
+  { t: 'La base', d: 'Lo que sostiene todo', n: p.layers.masa, c: 'bg-[#a9e3cf]' },
+];
+---
+<Base title={p.name} description={`${p.name}: ${p.description} Producto de ejemplo, por encargo en Guápiles.`} breadcrumbs={[{ name: 'Menú', href: '/menu/' }, { name: p.name, href: `/producto/${p.slug}/` }]}>
+  <section class="container-x pt-6">
+    <nav aria-label="Ruta" class="text-[13px] text-malta"><a href={`${base}/menu/`} class="link-u">Menú</a> <span aria-hidden="true">/</span> <a href={`${base}${parent.href}`} class="link-u">{parent.name}</a> <span aria-hidden="true">/</span> {p.name}</nav>
+    <div class="mt-6 grid gap-10 lg:grid-cols-[1.25fr_1fr] lg:gap-16">
+      <div class="-mx-5 flex min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:px-0 lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible">
+        {gallery.map((img, i) => (
+          <div class={`relative aspect-[4/5] w-[86%] shrink-0 snap-center overflow-hidden rounded-[32px] bg-algodon sm:w-[60%] lg:w-auto ${i === 0 ? 'lg:col-span-2' : ''}`}>
+            <img src={photo(img)} srcset={srcset(img)} sizes="(min-width:1024px) 55vw, 86vw" alt={i === 0 ? p.name : ''} loading={i === 0 ? 'eager' : 'lazy'} class="h-full w-full object-cover" transition:name={i === 0 ? `img-${p.slug}` : undefined} />
+          </div>
+        ))}
+      </div>
+
+      <div class="lg:sticky lg:top-[132px] lg:self-start">
+        <h1 class="display text-5xl leading-[0.95] sm:text-7xl">{p.name}</h1>
+        <p class="mt-5 text-lg leading-relaxed text-cacao/80">{p.description}</p>
+        <p class="mt-6 text-4xl font-semibold"><span id="price">{fmt(s0.price)}</span></p>
+        <p class="mt-1 text-sm text-malta">Precio de ejemplo. Spongy confirma el real por WhatsApp.</p>
+
+        <fieldset class="mt-8">
+          <legend class="font-semibold">{p.kind === 'Queques' ? 'Tamaño' : 'Cantidad'}</legend>
+          <div class="mt-3 flex flex-wrap gap-2">
+            {p.options.map((s, i) => (
+              <label class="cursor-pointer">
+                <input type="radio" name="opt" value={s.id} data-price={s.price} data-label={s.label} class="peer sr-only" checked={i === 0} />
+                <span class="block rounded-full border border-nube bg-white px-6 py-3 font-medium transition peer-checked:border-cacao peer-checked:bg-cacao peer-checked:text-azucar peer-focus-visible:outline-2 peer-focus-visible:outline-fresa">{s.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <div class="mt-8 grid gap-3">
+          <button id="add" class="btn-solid w-full !py-4 text-base" data-base-item={JSON.stringify({ slug: p.slug, name: p.name, kind: p.kind, img: p.img })}><span data-label>Agregar al pedido</span></button>
+          <a href={waLink(`Hola Spongy, vi "${p.name}" en el menú en línea y quiero preguntar por un encargo.`)} target="_blank" rel="noopener" class="btn-line w-full !py-4 text-base">Preguntar por WhatsApp</a>
+        </div>
+
+        <div class="mt-8 divide-y divide-nube border-y border-nube">
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between font-semibold">Fecha y retiro<span class="plus text-2xl font-light transition duration-500">+</span></summary>
+            <p class="mt-3 text-cacao/75">Es por encargo: ponés la fecha antes de enviar el pedido y el retiro en Coopevigua 2, Guápiles, se coordina por WhatsApp.</p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer items-center justify-between font-semibold">Alergias<span class="plus text-2xl font-light transition duration-500">+</span></summary>
+            <p class="mt-3 text-cacao/75">Texto de ejemplo: aquí Spongy indica los ingredientes y alérgenos de cada producto. Si tenés alguna alergia, preguntá antes de encargar.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-24 bg-cacao py-20 text-azucar" aria-labelledby="h-pir">
+    <div class="container-x">
+      <h2 id="h-pir" data-reveal class="display text-5xl leading-none sm:text-6xl">De afuera hacia adentro</h2>
+      <ol class="mt-12 grid gap-4 md:grid-cols-3">
+        {layers.map((l, i) => (
+          <li data-reveal style={`--d:${i * 120}ms`} class={`rounded-[32px] p-8 text-cacao ${l.c}`}>
+            <h3 class="display text-3xl">{l.t}</h3>
+            <p class="mt-1 text-sm">{l.d}</p>
+            <ul class="mt-8 space-y-2 text-xl font-semibold">{l.n.map((n) => <li>{n}</li>)}</ul>
+          </li>
+        ))}
+      </ol>
+      <p class="mt-6 text-sm text-azucar/70">Composición de ejemplo.</p>
+    </div>
+  </section>
+
+  <section class="container-x mt-24" aria-labelledby="h-rel">
+    <h2 id="h-rel" data-reveal class="display text-5xl leading-none">Va bien en la misma caja</h2>
+    <div class="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 lg:grid-cols-4 lg:gap-x-6">{related.map((r) => <ProductCard product={r} />)}</div>
+  </section>
+
+  <div class="fixed inset-x-0 bottom-0 z-30 border-t border-nube bg-azucar p-3 pr-[88px] lg:hidden">
+    <button id="add-mobile" class="btn-solid w-full">Agregar por <span id="price-m">{fmt(s0.price)}</span></button>
+  </div>
+
+  <script>
+    import { addItem, fmt } from '../../scripts/cart';
+    import { openDrawer } from '../../scripts/ui';
+    document.addEventListener('astro:page-load', () => {
+      const btn = document.getElementById('add');
+      if (!btn || !btn.dataset.baseItem) return;
+      const baseItem = JSON.parse(btn.dataset.baseItem);
+      const current = () => document.querySelector<HTMLInputElement>('input[name=opt]:checked')!;
+      document.querySelectorAll<HTMLInputElement>('input[name=opt]').forEach((i) => i.addEventListener('change', () => {
+        const r = current();
+        document.getElementById('price')!.textContent = fmt(+r.dataset.price!);
+        document.getElementById('price-m')!.textContent = fmt(+r.dataset.price!);
+      }));
+      const add = () => {
+        const r = current();
+        addItem({ ...baseItem, opt: r.value, optLabel: r.dataset.label!, price: +r.dataset.price! });
+        const l = btn.querySelector('[data-label]')!; l.textContent = 'Agregado';
+        setTimeout(() => { l.textContent = 'Agregar al pedido'; }, 1800);
+        setTimeout(() => openDrawer('cart-drawer'), 300);
+      };
+      btn.addEventListener('click', add);
+      document.getElementById('add-mobile')!.addEventListener('click', add);
+    });
+  </script>
+</Base>
