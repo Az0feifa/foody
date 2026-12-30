@@ -1,4 +1,0 @@
-# Muestra: cada página lleva noindex para no competir con los canales oficiales del negocio.
-User-agent: *
-Allow: /
-Sitemap: https://az0feifa.github.io/foody/sitemap-index.xml

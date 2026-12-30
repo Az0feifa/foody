@@ -1,9 +1,0 @@
-# Spongy (sitio de muestra)
-
-> Propuesta de menú en línea para Spongy: donas, berlinas y queques por encargo en Coopevigua 2, Guápiles, Limón, Costa Rica. Pedidos por WhatsApp al +506 8577-5234. Los productos, sabores, precios y fotos son de ejemplo.
-
-- [Menú](https://az0feifa.github.io/foody/menu/)
-- [Combos por temporada](https://az0feifa.github.io/foody/temporadas/)
-- [Queque a tu gusto](https://az0feifa.github.io/foody/queques/)
-- [Cómo encargar](https://az0feifa.github.io/foody/como-encargar/)
-- [Contacto](https://az0feifa.github.io/foody/contacto/)
